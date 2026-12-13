@@ -1,0 +1,3248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SafeAisle" />
+  <meta name="theme-color" content="#ED1C24" />
+  <title>SafeAisle — Retail Food Safety &amp; Quality Audit (CFIA / HACCP)</title>
+
+  <!-- Embedded SVG App Icon for iPad Home Screen -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23ED1C24'/%3E%3Cpath d='M90 28L142 50V92C142 125 119 152 90 162C61 152 38 125 38 92V50L90 28Z' fill='%23FFFFFF' fill-opacity='0.18' stroke='%23FFFFFF' stroke-width='6'/%3E%3Cpath d='M67 93L83 109L116 74' fill='none' stroke='%23FFFFFF' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & BASE RESET
+       ========================================================================== */
+    :root {
+      --primary: #ED1C24;
+      --primary-dark: #C8141B;
+      --primary-light: #FDECEC;
+      --primary-border: #F8B4B7;
+      --accent: #ED1C24;
+      --bg-app: #FFFFFF;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F2F2F2;
+      --text-main: #000000;
+      --text-secondary: #666666;
+      --text-muted: #666666;
+      --border: #D9D9D9;
+      --border-light: #D9D9D9;
+
+      /* Semantic Food Safety Status Colors */
+      --compliant: #2E7D32;
+      --compliant-bg: #E8F5E9;
+      --compliant-border: #A5D6A7;
+
+      --noncompliant: #ED1C24;
+      --noncompliant-bg: #FDECEC;
+      --noncompliant-border: #F5A3A6;
+
+      --na-color: #666666;
+      --na-bg: #F2F2F2;
+      --na-border: #D9D9D9;
+
+      --warning: #F57C00;
+      --warning-bg: #FFF3E0;
+      --warning-border: #FFCC80;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.14);
+
+      --header-h: 64px;
+      --nav-h: 72px;
+      --tap-min: 46px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 16px;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      min-height: var(--tap-min);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      transition: transform 0.08s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    input[type="text"], input[type="date"], input[type="datetime-local"], input[type="number"], select, textarea {
+      width: 100%;
+      min-height: var(--tap-min);
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      color: var(--text-main);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(237, 28, 36, 0.16);
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    /* ==========================================================================
+       2. APP SHELL: TOP HEADER & BOTTOM IPAD NAVIGATION
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header-h);
+      background: var(--primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: #FFFFFF;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: #FFFFFF;
+      opacity: 0.92;
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .backup-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .backup-pill.warn {
+      background: #FFF3E0;
+      color: #000000;
+      border: 1.5px solid #F57C00;
+    }
+
+    .backup-pill.ok {
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-size: 16px;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      min-height: var(--tap-min);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      transition: transform 0.08s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    input[type="text"], input[type="date"], input[type="datetime-local"], input[type="number"], select, textarea {
+      width: 100%;
+      min-height: var(--tap-min);
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      color: var(--text-main);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.15);
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    /* ==========================================================================
+       2. APP SHELL: TOP HEADER & BOTTOM IPAD NAVIGATION
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header-h);
+      background: var(--primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: #A7F3D0;
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .backup-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .backup-pill.warn {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #F59E0B;
+    }
+
+    .backup-pill.ok {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ECFDF5;
+    }
+
+    .main-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 20px calc(var(--nav-h) + 32px);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      height: var(--nav-h);
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 4px 8px env(safe-area-inset-bottom, 4px);
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .nav-btn {
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      padding: 6px 4px;
+      min-height: 54px;
+    }
+
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: var(--primary-light);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       3. COMMON UI COMPONENTS (BUTTONS, CARDS, BADGES, GRIDS)
+       ========================================================================== */
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-secondary {
+      background: #FFFFFF;
+      color: var(--text-main);
+      border: 1.5px solid var(--border);
+      padding: 10px 16px;
+    }
+    .btn-secondary:hover { background: var(--bg-subtle); }
+
+    .btn-danger {
+      background: var(--noncompliant);
+      color: #FFFFFF;
+      padding: 10px 16px;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 12px;
+    }
+    .btn-ghost:hover { background: var(--bg-subtle); color: var(--text-main); }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 6px 12px;
+      font-size: 0.875rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .section-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin: 2px 0 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .badge-compliant { background: var(--compliant-bg); color: #2E7D32; border: 1px solid var(--compliant-border); }
+    .badge-critical { background: var(--noncompliant); color: #FFFFFF; }
+    .badge-noncompliant { background: var(--noncompliant-bg); color: #ED1C24; border: 1px solid var(--noncompliant-border); }
+    .badge-warning { background: var(--warning-bg); color: #B45309; border: 1px solid var(--warning-border); }
+    .badge-neutral { background: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border); }
+    .badge-weight { background: #F2F2F2; color: #000000; border: 1px solid #D9D9D9; }
+
+    /* ==========================================================================
+       4. DASHBOARD & DEPARTMENT GRID
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 820px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 1.85rem;
+      font-weight: 800;
+      margin: 6px 0 2px;
+      color: var(--text-main);
+    }
+
+    .kpi-meta {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .dept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .dept-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      border-top: 4px solid var(--primary);
+    }
+
+    .dept-card.has-critical {
+      border-top-color: var(--noncompliant);
+    }
+
+    .dept-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .dept-code {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    .dept-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .score-ring {
+      font-size: 1.35rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 10px;
+      text-align: right;
+    }
+
+    .dept-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    /* ==========================================================================
+       5. CONDUCT AUDIT SCREEN (IPAD FLOOR MODE)
+       ========================================================================== */
+    .audit-sticky-bar {
+      position: sticky;
+      top: var(--header-h);
+      z-index: 30;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .live-metrics-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .live-score-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .live-score-num {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .cat-tabs-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-top: 10px;
+      margin-top: 10px;
+      border-top: 1px solid var(--border-light);
+      scrollbar-width: none;
+    }
+    .cat-tabs-scroll::-webkit-scrollbar { display: none; }
+
+    .cat-tab {
+      min-height: 40px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1.5px solid var(--border);
+    }
+
+    .cat-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .critical-banner {
+      background: var(--noncompliant);
+      color: #FFFFFF;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      animation: pulseAlert 2s infinite;
+    }
+
+    @keyframes pulseAlert {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.88; }
+    }
+
+    .criterion-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .criterion-card.state-compliant { border-left: 6px solid var(--compliant); }
+    .criterion-card.state-noncompliant { border-left: 6px solid var(--noncompliant); background: #FFFDFD; }
+    .criterion-card.state-na { border-left: 6px solid var(--na-color); opacity: 0.92; }
+
+    .criterion-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .criterion-text {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 0 0 6px;
+    }
+
+    .criterion-guidance {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      border-left: 3px solid var(--border);
+    }
+
+    .response-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .resp-btn {
+      min-height: 52px;
+      border: 2px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+    }
+
+    .resp-btn.selected-compliant {
+      background: var(--compliant);
+      border-color: var(--compliant);
+      color: #FFFFFF;
+    }
+
+    .resp-btn.selected-noncompliant {
+      background: var(--noncompliant);
+      border-color: var(--noncompliant);
+      color: #FFFFFF;
+    }
+
+    .resp-btn.selected-na {
+      background: var(--na-color);
+      border-color: var(--na-color);
+      color: #FFFFFF;
+    }
+
+    .evidence-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: start;
+    }
+
+    @media (max-width: 700px) {
+      .evidence-row { grid-template-columns: 1fr; }
+    }
+
+    .photo-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .photo-thumb-wrap {
+      position: relative;
+      width: 88px;
+      height: 88px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+    }
+
+    .photo-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .photo-del-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 28px;
+      height: 28px;
+      min-height: 28px;
+      padding: 0;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.82);
+      color: #FFFFFF;
+      font-size: 0.8rem;
+    }
+
+    .capa-box {
+      margin-top: 14px;
+      padding: 14px;
+      background: var(--noncompliant-bg);
+      border: 1.5px solid var(--noncompliant-border);
+      border-radius: var(--radius-sm);
+    }
+
+    .capa-box-title {
+      font-weight: 800;
+      color: #ED1C24;
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .capa-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .capa-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Signature Pads */
+    .sig-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 760px) {
+      .sig-grid { grid-template-columns: 1fr; }
+    }
+
+    .sig-pad-container {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+
+    .sig-canvas {
+      display: block;
+      width: 100%;
+      height: 150px;
+      touch-action: none;
+      cursor: crosshair;
+      background: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       6. TABLES, CHARTS & MODALS
+       ========================================================================== */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .data-table th, .data-table td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .data-table th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      color: var(--text-main);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .toast-container {
+      position: fixed;
+      top: 76px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #000000;
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      max-width: 360px;
+      animation: slideIn 0.2s ease;
+    }
+
+    .toast.success { background: #2E7D32; }
+    .toast.error { background: #ED1C24; }
+
+    @keyframes slideIn {
+      from { transform: translateY(-10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      max-width: 560px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* ==========================================================================
+       7. PRINT STYLESHEET FOR IPAD SAFARI PDF EXPORT
+       ========================================================================== */
+    @media print {
+      .app-header, .bottom-nav, .no-print, .toast-container {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+        font-size: 12px;
+      }
+      .main-container {
+        max-width: 100%;
+        padding: 0;
+        margin: 0;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+        break-inside: avoid;
+        margin-bottom: 12px;
+      }
+      .print-break {
+        page-break-before: always;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Persistent Header -->
+  <header class="app-header">
+    <div class="brand-wrap">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <polyline points="9 12 11 14 15 10"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">SafeAisle</div>
+        <div class="brand-sub" id="headerStoreSubtitle">CFIA / HACCP Grocery Audit Tracker</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="headerBackupBadge" class="backup-pill ok" onclick="App.navigate('settings')" title="Backup Status">
+        <!-- Populated dynamically -->
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main id="appMain" class="main-container" role="main"></main>
+
+  <!-- Bottom iPad Touch Navigation -->
+  <nav class="bottom-nav" aria-label="Primary Navigation">
+    <button class="nav-btn active" data-route="dashboard" onclick="App.navigate('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <span>Dashboard</span>
+    </button>
+    <button class="nav-btn" data-route="audit" onclick="App.navigate('audit')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>New Audit</span>
+    </button>
+    <button class="nav-btn" data-route="reports" onclick="App.navigate('reports')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Reports &amp; Trends</span>
+    </button>
+    <button class="nav-btn" data-route="templates" onclick="App.navigate('templates')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      <span>Templates</span>
+    </button>
+    <button class="nav-btn" data-route="settings" onclick="App.navigate('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Backup &amp; Setup</span>
+    </button>
+  </nav>
+
+  <!-- Toast & Modal Roots -->
+  <div id="toastRoot" class="toast-container" aria-live="polite"></div>
+  <div id="modalRoot"></div>
+
+  <script>
+    /* ==========================================================================
+       MODULE 1: CANADIAN FOOD SAFETY SEED DATA (CFIA / SFCR / HACCP)
+       ========================================================================== */
+    const SEED_DATA = {
+      appName: "SafeAisle",
+      schemaVersion: 1,
+      departments: [
+        { id: "dept_meat_seafood", name: "Meat & Seafood", code: "MS-01", defaultManager: "Marc Tremblay (Meat Mgr)", active: true },
+        { id: "dept_deli_prepared", name: "Deli & Prepared Foods", code: "DP-02", defaultManager: "Sarah Jenkins (Deli Mgr)", active: true },
+        { id: "dept_bakery", name: "Bakery", code: "BK-03", defaultManager: "Pierre Gagnon (Bakery Mgr)", active: true },
+        { id: "dept_produce", name: "Produce", code: "PR-04", defaultManager: "Elena Chen (Produce Mgr)", active: true },
+        { id: "dept_dairy_frozen", name: "Dairy & Frozen", code: "DF-05", defaultManager: "David Singh (Dairy Mgr)", active: true },
+        { id: "dept_receiving_dry", name: "Receiving & Dry Storage", code: "RD-06", defaultManager: "Mike O'Connor (Receiver)", active: true }
+      ],
+      templates: [
+        {
+          id: "tpl_meat_seafood",
+          departmentId: "dept_meat_seafood",
+          version: 1,
+          title: "Meat & Seafood Food Safety & HACCP Audit",
+          categories: [
+            {
+              id: "cat_ms_temp",
+              name: "Time & Temperature Control (HACCP)",
+              order: 1,
+              criteria: [
+                { id: "ms_01", code: "MS-1.1", text: "Fresh meat and seafood display cases and walk-in coolers maintain product internal temperature ≤ 4°C.", guidance: "Verify with calibrated probe thermometer between packages; check digital vs. analog gauge accuracy.", weight: 5, is_critical_ccp: true, archived: false },
+                { id: "ms_02", code: "MS-1.2", text: "Frozen meat/seafood bunkers and walk-in freezers maintain temperature ≤ -18°C with no signs of thawing/refreezing.", guidance: "Check for ice crystal buildup inside vacuum packs or blood purge in frozen boxes.", weight: 5, is_critical_ccp: true, archived: false },
+                { id: "ms_03", code: "MS-1.3", text: "Meat cutting/prep room ambient temperature is maintained ≤ 10°C during active processing.", guidance: "Check prep room wall thermometer and verify cooler doors remain closed.", weight: 3, is_critical_ccp: false, archived: false },
+                { id: "ms_04", code: "MS-1.4", text: "Thawing of frozen seafood or meat is conducted strictly under refrigeration (≤ 4°C) or under cold potable running water.", guidance: "Zero thawing at room temperature on prep tables or in stagnant sink water.", weight: 5, is_critical_ccp: true, archived: false }
+              ]
+            },
+            {
+              id: "cat_ms_cross",
+              name: "Cross-Contamination & Species Separation",
+              order: 2,
+              criteria: [
+                { id: "ms_05", code: "MS-2.1", text: "Raw poultry is stored on lowest rack/tray below raw beef, pork, and seafood; all raw items kept strictly separate from RTE items.", guidance: "Inspect walk-in cooler shelving and service counter dividers.", weight: 5, is_critical_ccp: true, archived: false },
+                { id: "ms_06", code: "MS-2.2", text: "Color-coded cutting boards, knives, and grinder attachments are segregated by species and sanitized between species changes.", guidance: "Verify full wash-rinse-sanitize cycle when switching from poultry/pork to beef.", weight: 4, is_critical_ccp: false, archived: false },
+                { id: "ms_07", code: "MS-2.3", text: "Fresh seafood on display is bedded in clean, self-draining potable ice with no cross-contact between finfish and shellfish.", guidance: "Verify ice machine interior is clean and free of pink/black biofilm.", weight: 3, is_critical_ccp: false, archived: false }
+              ]
+            },
+            {
+              id: "cat_ms_san",
+              name: "Sanitation, Hygiene & Equipment",
+              order: 3,
+              criteria: [
+                { id: "ms_08", code: "MS-3.1", text: "Bandsaw, meat grinder, tenderizer, and wrapping stations are disassembled, cleaned, and sanitized at least every 4 hours.", guidance: "Inspect bandsaw blade guides, wheel housings, and grinder head threads for meat residue.", weight: 4, is_critical_ccp: false, archived: false },
+                { id: "ms_09", code: "MS-3.2", text: "Sanitizer solution in 3-compartment sink and spray bottles tests at required ppm (200 ppm Quat or 100 ppm Chlorine) with test strips on hand.", guidance: "Test sanitizer concentration live during inspection.", weight: 3, is_critical_ccp: false, archived: false },
+                { id: "ms_10", code: "MS-3.3", text: "Dedicated handwashing sink is unobstructed and stocked with liquid soap, warm water, and single-use paper towels.", guidance: "Ensure hand sink is never used for rinsing knives or thawing.", weight: 3, is_critical_ccp: false, archived: false }
+              ]
+            },
+            {
+              id: "cat_ms_cfia",
+              name: "CFIA Labelling & Traceability",
+              order: 4,
+              criteria: [
+                { id: "ms_11", code: "MS-4.1", text: "Store-packaged meats carry bilingual names, Best Before dates, 'Previously Frozen' declarations, and safe cooking instructions on mechanically tenderized beef.", guidance: "CFIA requires mechanically tenderized beef labels to state 'Cook to a minimum internal temperature of 63°C (145°F)'.", weight: 4, is_critical_ccp: false, archived: false },
+                { id: "ms_12", code: "MS-4.2", text: "In-house ground beef grind logs record source primal lot codes, supplier establishment numbers, and clean-up timestamps.", guidance: "Required for CFIA trace-back in case of recall.", weight: 4, is_critical_ccp: false, archived: false }
+              ]
+            }
+          ]
+        },
+        {
+          id: "tpl_deli_prepared",
+          departmentId: "dept_deli_prepared",
+          version: 1,
+          title: "Deli & Prepared Foods (HMR) Food Safety Audit",
+          categories: [
+            {
+              id: "cat_dp_temp",
+              name: "Cooking, Cooling & Holding Temperatures (CCP)",
+              order: 1,
+              criteria: [
+                { id: "dp_01", code: "DP-1.1", text: "Hot-held prepared foods (rotisserie chicken, soup bar, hot counter) maintain internal product temperature ≥ 60°C.", guidance: "Probe thickest part of poultry/protein in hot case; check logs every 2 hours.", weight: 5, is_critical_ccp: true, archived: false },
+                { id: "dp_02", code: "DP-1.2", text: "Cold deli cases, grab-and-go sandwiches, and salad bars maintain internal food temperature ≤ 4°C.", guidance: "Verify products are not stacked above the case load line.", weight: 5, is_critical_ccp: true, archived: false },
+                { id: "dp_03", code: "DP-1.3", text: "Cooked potentially hazardous foods (rotisserie chicken, cooked meats) reach ≥ 74°C internal cooking temperature and are logged.", guidance: "Review daily cooking verification log.", weight: 5, is_critical_ccp: true, archived: false },
+                { id: "dp_04", code: "DP-1.4", text: "Two-stage cooling logs confirm cooked foods cool from 60°C to 20°C within 2h and from 20°C to 4°C within 4 additional hours.", guidance: "Check shallow pan usage and blast-chiller/ice-bath records.", weight: 5, is_critical_ccp: true, archived: false }
+              ]
+            },
+            {
+              id: "cat_dp_listeria",
+              name: "Listeria Control & Slicer Sanitation",
+              order: 2,
+              criteria: [
+                { id: "dp_05", code: "DP-2.1", text: "Deli meat and cheese slicers are completely disassembled, washed, rinsed, and sanitized every 4 hours during continuous use.", guidance: "Inspect blade guard, carriage tray, and underside seals for debris.", weight: 5, is_critical_ccp: true, archived: false },
+                { id: "dp_06", code: "DP-2.2", text: "Opened chubs of ready-to-eat deli meats and cheeses are tightly wrapped, labelled with open date, and discarded within 5–7 days.", guidance: "Check walk-in deli cooler for undated or expired chubs.", weight: 4, is_critical_ccp: false, archived: false }
+              ]
+            },
+            {
+              id: "cat_dp_hygiene",
+              name: "Personal Hygiene & Calibration",
+              order: 3,
+              criteria: [
+                { id: "dp_07", code: "DP-3.1", text: "Zero bare-hand contact with ready-to-eat (RTE) foods; staff use single-use gloves, deli tissues, or sanitized tongs.", guidance: "Observe counter service and sandwich assembly.", weight: 4, is_critical_ccp: false, archived: false },
+                { id: "dp_08", code: "DP-3.2", text: "Probe thermometers are calibrated regularly (ice-point 0°C check logged) and sanitized with alcohol wipes before/after each use.", guidance: "Ask associate to demonstrate thermometer sanitization.", weight: 3, is_critical_ccp: false, archived: false }
+              ]
+            },
+            {
+              id: "cat_dp_allergen",
+              name: "Allergen Management & CFIA Labelling",
+              order: 4,
+              criteria: [
+                { id: "dp_09", code: "DP-4.1", text: "All store-packaged HMR meals, salads, and rotisserie birds carry accurate bilingual ingredient lists and 'Contains:' priority allergen statements.", guidance: "Cross-check recipe sheet against printed scale label.", weight: 5, is_critical_ccp: true, archived: false },
+                { id: "dp_10", code: "DP-4.2", text: "Self-serve salad/hot bar utensils are dedicated to each pan with sneeze guards intact and clean.", guidance: "Ensure utensil handles do not fall into food.", weight: 3, is_critical_ccp: false, archived: false }
+              ]
+            }
+          ]
+        },
+        {
+          id: "tpl_bakery",
+          departmentId: "dept_bakery",
+          version: 1,
+          title: "In-Store Bakery Food Safety & Allergen Audit",
+          categories: [
+            {
+              id: "cat_bk_allergen",
+              name: "Allergen Control & Cross-Contact Prevention (CCP)",
+              order: 1,
+              criteria: [
+                { id: "bk_01", code: "BK-1.1", text: "Products containing tree nuts, peanuts, sesame, milk, egg, or soy are stored and baked to prevent cross-contact with non-allergen items.", guidance: "Check rack order (allergen trays below non-allergen trays) and dedicated utensils.", weight: 5, is_critical_ccp: true, archived: false },
+                { id: "bk_02", code: "BK-1.2", text: "All packaged baked goods display accurate bilingual ingredient lists, priority allergen 'Contains' / 'May Contain' statements, and best-before dates.", guidance: "Verify scale label PLU matches actual recipe (especially seasonal items and glazes).", weight: 5, is_critical_ccp: true, archived: false }
+              ]
+            },
+            {
+              id: "cat_bk_temp",
+              name: "Refrigerated Fillings & Raw Dough Control",
+              order: 2,
+              criteria: [
+                { id: "bk_03", code: "BK-2.1", text: "Cream-filled pastries, cheesecakes, custards, and whipping cream coolers maintain internal temperature ≤ 4°C.", guidance: "Probe pastry filling in refrigerated display case and walk-in cooler.", weight: 5, is_critical_ccp: true, archived: false },
+                { id: "bk_04", code: "BK-2.2", text: "Frozen dough/batter freezers and retarder-proofers maintain proper temperatures (≤ -18°C frozen / ≤ 4°C retarder cycle).", guidance: "Check retarder-proofer log and door gaskets.", weight: 3, is_critical_ccp: false, archived: false }
+              ]
+            },
+            {
+              id: "cat_bk_san",
+              name: "Sanitation, Ingredient Bins & Pest Prevention",
+              order: 3,
+              criteria: [
+                { id: "bk_05", code: "BK-3.1", text: "Bulk flour, sugar, and grain bins are clean, covered with tight-fitting lids, clearly labelled, and have scoops stored out of product.", guidance: "Inspect bin rims and undersides for flour buildup or pests.", weight: 3, is_critical_ccp: false, archived: false },
+                { id: "bk_06", code: "BK-3.2", text: "Bread slicer blades, planetary mixer bowls/attachments, and piping bags/tips are thoroughly washed, sanitized, and air-dried.", guidance: "Check bread slicer crumb tray and mixer splash guard.", weight: 4, is_critical_ccp: false, archived: false },
+                { id: "bk_07", code: "BK-3.3", text: "Self-serve bakery bins have intact doors, clean tongs/tissue dispensers, and zero exposed product.", guidance: "Check customer self-serve donut/bagel case.", weight: 3, is_critical_ccp: false, archived: false }
+              ]
+            }
+          ]
+        },
+        {
+          id: "tpl_produce",
+          departmentId: "dept_produce",
+          version: 1,
+          title: "Produce & Fresh-Cut Food Safety Audit",
+          categories: [
+            {
+              id: "cat_pr_temp",
+              name: "Cold Chain & Fresh-Cut Produce (CCP)",
+              order: 1,
+              criteria: [
+                { id: "pr_01", code: "PR-1.1", text: "Fresh-cut fruits, bagged salads, sprouts, and refrigerated juices/dips are held ≤ 4°C in wet racks, cut-fruit cases, and walk-in coolers.", guidance: "Cut melon, cut leafy greens, and tomatoes are high-risk RTE foods requiring strict ≤ 4°C control.", weight: 5, is_critical_ccp: true, archived: false },
+                { id: "pr_02", code: "PR-1.2", text: "In-store fresh-cut fruit/vegetable prep logs confirm produce is washed in potable running water prior to cutting and labelled with Best Before.", guidance: "Verify prep sink is sanitized before washing produce.", weight: 4, is_critical_ccp: false, archived: false }
+              ]
+            },
+            {
+              id: "cat_pr_storage",
+              name: "Cross-Contamination, Culling & SFCR Organic Control",
+              order: 2,
+              criteria: [
+                { id: "pr_03", code: "PR-2.1", text: "Unwashed root vegetables (potatoes, carrots with soil) are stored below or separated from ready-to-eat produce and fresh-cut items.", guidance: "Inspect walk-in produce cooler racking.", weight: 4, is_critical_ccp: false, archived: false },
+                { id: "pr_04", code: "PR-2.2", text: "Display racks and cooler bins are actively culled of moldy, bruised, or decayed produce; no wooden crates stored directly on wet floors.", guidance: "Check berries, citrus, and wet-wall greens.", weight: 3, is_critical_ccp: false, archived: false },
+                { id: "pr_05", code: "PR-2.3", text: "Certified Organic produce is physically segregated from conventional produce with clear signage and no cross-contact (SFCR Part 13).", guidance: "Required under CFIA Safe Food for Canadians Regulations.", weight: 3, is_critical_ccp: false, archived: false }
+              ]
+            },
+            {
+              id: "cat_pr_san",
+              name: "Sanitation & Wet-Rack Maintenance",
+              order: 3,
+              criteria: [
+                { id: "pr_06", code: "PR-3.1", text: "Fresh-cut knives, cutting boards, peelers, and corers are washed and sanitized at least every 4 hours and stored clean/dry.", guidance: "Inspect cutting boards for deep grooves.", weight: 4, is_critical_ccp: false, archived: false },
+                { id: "pr_07", code: "PR-3.2", text: "Wet-rack misting nozzles, drain troughs, and walk-in cooler fan guards are free of mold, slime, and standing water.", guidance: "Inspect lower intake grilles on refrigerated produce cases.", weight: 3, is_critical_ccp: false, archived: false }
+              ]
+            }
+          ]
+        },
+        {
+          id: "tpl_dairy_frozen",
+          departmentId: "dept_dairy_frozen",
+          version: 1,
+          title: "Dairy, Eggs & Frozen Foods Food Safety Audit",
+          categories: [
+            {
+              id: "cat_df_temp",
+              name: "Cold Chain & Freezer Integrity (CCP)",
+              order: 1,
+              criteria: [
+                { id: "df_01", code: "DF-1.1", text: "Dairy walk-in coolers and multi-deck display cases (fluid milk, yogurt, cheese, shell eggs) maintain product temperature ≤ 4°C.", guidance: "Check top, middle, and bottom shelves; verify air return vents are unblocked.", weight: 5, is_critical_ccp: true, archived: false },
+                { id: "df_02", code: "DF-1.2", text: "Frozen food doors, bunker cases, and walk-in freezers maintain temperature ≤ -18°C with functioning door gaskets and auto-closers.", guidance: "Verify ice cream is rock-solid and frost buildup is minimal.", weight: 5, is_critical_ccp: true, archived: false },
+                { id: "df_03", code: "DF-1.3", text: "Cold chain stocking rule enforced: chilled and frozen pallets are not left on the sales floor unrefrigerated for more than 20 minutes.", guidance: "Observe stocking carts and back-room staging.", weight: 4, is_critical_ccp: false, archived: false }
+              ]
+            },
+            {
+              id: "cat_df_rotation",
+              name: "Code Dating, Eggs & Package Integrity",
+              order: 2,
+              criteria: [
+                { id: "df_04", code: "DF-2.1", text: "Strict FEFO (First-Expired, First-Out) rotation practiced; zero expired milk, infant formula, yogurt, or refrigerated dressings on display.", guidance: "Spot-check back rows of milk racks and yogurt shelves.", weight: 4, is_critical_ccp: false, archived: false },
+                { id: "df_05", code: "DF-2.2", text: "Shell eggs are Canada Grade A/B/C stamped, stored ≤ 4°C, and cartons are inspected for cracked, leaking, or soiled eggs.", guidance: "Check egg display and walk-in egg pallet.", weight: 4, is_critical_ccp: false, archived: false },
+                { id: "df_06", code: "DF-2.3", text: "Chilled vacuum-packed meats/cheeses/smoked fish are free of bloated/leaking packages and comply with 'Keep Refrigerated' requirements.", guidance: "Remove any package with loss of vacuum seal immediately.", weight: 4, is_critical_ccp: false, archived: false }
+              ]
+            },
+            {
+              id: "cat_df_san",
+              name: "Case Cleanliness & Drainage",
+              order: 3,
+              criteria: [
+                { id: "df_07", code: "DF-3.1", text: "Milk and dairy shelf wells, drip trays, and door handles are free of dried milk spills, mold, and debris.", guidance: "Inspect bottom shelf deck under milk crates.", weight: 3, is_critical_ccp: false, archived: false }
+              ]
+            }
+          ]
+        },
+        {
+          id: "tpl_receiving_dry",
+          departmentId: "dept_receiving_dry",
+          version: 1,
+          title: "Receiving Dock, Dry Storage & Pest Control Audit",
+          categories: [
+            {
+              id: "cat_rd_recv",
+              name: "Inbound Receiving & Cold Chain Verification (CCP)",
+              order: 1,
+              criteria: [
+                { id: "rd_01", code: "RD-1.1", text: "Receiving logs verify trailer and product temperatures for all refrigerated (≤ 4°C) and frozen (≤ -18°C) deliveries prior to acceptance.", guidance: "Verify receiver has calibrated infrared and probe thermometers and documents rejections.", weight: 5, is_critical_ccp: true, archived: false },
+                { id: "rd_02", code: "RD-1.2", text: "Delivery trailers are inspected for cleanliness, chemical odors, pest activity, and raw-over-RTE separation before unloading.", guidance: "Check receiving sign-off sheet for trailer condition checkmarks.", weight: 3, is_critical_ccp: false, archived: false }
+              ]
+            },
+            {
+              id: "cat_rd_storage",
+              name: "Dry Storage, Chemical Segregation & Recall Control",
+              order: 2,
+              criteria: [
+                { id: "rd_03", code: "RD-2.1", text: "All food products and single-service packaging are stored at least 15 cm (6 inches) off the floor on clean pallets/racks and away from walls.", guidance: "Allows floor cleaning and visual pest inspection along perimeter walls.", weight: 3, is_critical_ccp: false, archived: false },
+                { id: "rd_04", code: "RD-2.2", text: "Cleaning chemicals, lubricants, and pesticides are stored in a locked/designated area completely separated from and below food/packaging.", guidance: "Verify all secondary chemical spray bottles have legible WHMIS labels.", weight: 5, is_critical_ccp: true, archived: false },
+                { id: "rd_05", code: "RD-2.3", text: "Damaged, dented (on seams), leaking, or recalled products are isolated in a clearly marked 'Do Not Sell / Quarantine' area.", guidance: "Verify CFIA food recall notices are logged and acted upon promptly.", weight: 4, is_critical_ccp: false, archived: false }
+              ]
+            },
+            {
+              id: "cat_rd_pest",
+              name: "Pest Control & Facility Integrity",
+              order: 3,
+              criteria: [
+                { id: "rd_06", code: "RD-3.1", text: "Receiving bay doors, dock levelers, and exterior exits are tight-fitting with intact weather stripping and kept closed when not actively unloading.", guidance: "Check for daylight gaps under exterior doors.", weight: 4, is_critical_ccp: false, archived: false },
+                { id: "rd_07", code: "RD-3.2", text: "Licensed pest control service binder/reports are current, bait/trap map matches physical stations, and no rodent/insect activity is observed.", guidance: "Check behind pallets and near compactor/baler area.", weight: 4, is_critical_ccp: false, archived: false }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    /* Realistic historical sample audits so Dashboard & Evolution Trends work out-of-the-box */
+    function buildSampleHistoricalAudits() {
+      const makeSig = (label) => {
+        const c = document.createElement('canvas');
+        c.width = 320; c.height = 90;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(24, 58);
+        ctx.bezierCurveTo(60, 20, 95, 75, 145, 42);
+        ctx.bezierCurveTo(185, 22, 220, 66, 275, 46);
+        ctx.stroke();
+        ctx.fillStyle = '#666666';
+        ctx.font = '11px sans-serif';
+        ctx.fillText(label, 24, 80);
+        return c.toDataURL('image/png');
+      };
+
+      const auditorSig = makeSig("Signed electronically — Claire Bouchard (QA Auditor)");
+      const mgrSig = makeSig("Acknowledged — Department Manager");
+
+      const audits = [];
+      const deptSchedules = [
+        { deptId: "dept_meat_seafood", scores: [
+          { daysAgo: 62, failIds: ["ms_08", "ms_12"] },
+          { daysAgo: 31, failIds: ["ms_09"] },
+          { daysAgo: 5,  failIds: [] }
+        ]},
+        { deptId: "dept_deli_prepared", scores: [
+          { daysAgo: 58, failIds: ["dp_02", "dp_06"] }, // includes CCP fail (dp_02)
+          { daysAgo: 27, failIds: ["dp_08"] },
+          { daysAgo: 3,  failIds: ["dp_06"] }
+        ]},
+        { deptId: "dept_bakery", scores: [
+          { daysAgo: 45, failIds: ["bk_05"] },
+          { daysAgo: 12, failIds: [] }
+        ]},
+        { deptId: "dept_produce", scores: [
+          { daysAgo: 40, failIds: ["pr_04", "pr_07"] },
+          { daysAgo: 9,  failIds: ["pr_07"] }
+        ]},
+        { deptId: "dept_dairy_frozen", scores: [
+          { daysAgo: 50, failIds: ["df_04"] },
+          { daysAgo: 14, failIds: [] }
+        ]},
+        { deptId: "dept_receiving_dry", scores: [
+          { daysAgo: 35, failIds: ["rd_03"] },
+          { daysAgo: 7,  failIds: [] }
+        ]}
+      ];
+
+      let counter = 1;
+      deptSchedules.forEach(sched => {
+        const dept = SEED_DATA.departments.find(d => d.id === sched.deptId);
+        const tpl = SEED_DATA.templates.find(t => t.departmentId === sched.deptId);
+        sched.scores.forEach((visit, idx) => {
+          const dt = new Date(Date.now() - visit.daysAgo * 86400000);
+          const responses = {};
+          tpl.categories.forEach(cat => {
+            cat.criteria.forEach(crit => {
+              const isFail = visit.failIds.includes(crit.id);
+              const isLatest = idx === sched.scores.length - 1;
+              responses[crit.id] = {
+                status: isFail ? "non_compliant" : "compliant",
+                notes: isFail ? `Deviation observed during ${dept.name} walkthrough (${crit.code}). Immediate corrective action initiated.` : "",
+                photos: [],
+                capa: isFail ? {
+                  action: `Re-train staff on ${crit.code} SOP and verify compliance log within 24 hours.`,
+                  manager: dept.defaultManager,
+                  dueDate: new Date(dt.getTime() + 3 * 86400000).toISOString().slice(0, 10),
+                  status: isLatest ? "Open" : "Resolved",
+                  resolvedNotes: isLatest ? "" : "Verified corrected on follow-up check."
+                } : null
+              };
+            });
+          });
+
+          const snapshot = JSON.parse(JSON.stringify(tpl));
+          const computed = ScoringEngine.calculate(snapshot, responses);
+          audits.push({
+            id: `aud_seed_${counter++}`,
+            departmentId: dept.id,
+            departmentName: dept.name,
+            departmentCode: dept.code,
+            auditorName: "Claire Bouchard",
+            date: dt.toISOString(),
+            templateSnapshot: snapshot,
+            responses,
+            scoreSummary: computed,
+            auditorSignature: auditorSig,
+            managerSignature: mgrSig,
+            generalNotes: "Routine internal PCP / CFIA retail readiness audit."
+          });
+        });
+      });
+
+      return audits;
+    }
+
+    /* ==========================================================================
+       MODULE 2: STORAGE LAYER (INDEXEDDB + LOCALSTORAGE)
+       ========================================================================== */
+    const DB_NAME = "SafeAisleDB";
+    const DB_VERSION = 1;
+
+    const Storage = {
+      db: null,
+
+      getSettings() {
+        const defaults = {
+          storeName: "Maple Leaf Fresh Market #104",
+          storeCode: "ON-OTT-104",
+          defaultAuditor: "Claire Bouchard",
+          lastBackupDate: null
+        };
+        try {
+          const raw = localStorage.getItem("safeaisle_settings");
+          return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
+        } catch {
+          return defaults;
+        }
+      },
+
+      saveSettings(settings) {
+        localStorage.setItem("safeaisle_settings", JSON.stringify(settings));
+      },
+
+      saveDraft(draft) {
+        try {
+          localStorage.setItem("safeaisle_active_draft", JSON.stringify(draft));
+        } catch (e) {
+          console.warn("Draft exceeded localStorage limit; rely on save.", e);
+        }
+      },
+
+      getDraft() {
+        try {
+          const raw = localStorage.getItem("safeaisle_active_draft");
+          return raw ? JSON.parse(raw) : null;
+        } catch {
+          return null;
+        }
+      },
+
+      clearDraft() {
+        localStorage.removeItem("safeaisle_active_draft");
+      },
+
+      async init() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains("departments")) {
+              db.createObjectStore("departments", { keyPath: "id" });
+            }
+            if (!db.objectStoreNames.contains("templates")) {
+              db.createObjectStore("templates", { keyPath: "id" });
+            }
+            if (!db.objectStoreNames.contains("audits")) {
+              const store = db.createObjectStore("audits", { keyPath: "id" });
+              store.createIndex("departmentId", "departmentId", { unique: false });
+              store.createIndex("date", "date", { unique: false });
+            }
+          };
+          req.onsuccess = async (e) => {
+            this.db = e.target.result;
+            await this.seedIfEmpty();
+            resolve();
+          };
+          req.onerror = (e) => reject(e.target.error);
+        });
+      },
+
+      async getAll(storeName) {
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction(storeName, "readonly");
+          const req = tx.objectStore(storeName).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      },
+
+      async put(storeName, item) {
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction(storeName, "readwrite");
+          const req = tx.objectStore(storeName).put(item);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      },
+
+      async clearStore(storeName) {
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction(storeName, "readwrite");
+          const req = tx.objectStore(storeName).clear();
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      },
+
+      async seedIfEmpty() {
+        const depts = await this.getAll("departments");
+        if (depts.length === 0) {
+          for (const d of SEED_DATA.departments) {
+            await this.put("departments", d);
+          }
+          for (const t of SEED_DATA.templates) {
+            await this.put("templates", t);
+          }
+          const sampleAudits = buildSampleHistoricalAudits();
+          for (const a of sampleAudits) {
+            await this.put("audits", a);
+          }
+        }
+      },
+
+      async resetToDemoData() {
+        await this.clearStore("departments");
+        await this.clearStore("templates");
+        await this.clearStore("audits");
+        this.clearDraft();
+        await this.seedIfEmpty();
+      }
+    };
+
+    /* ==========================================================================
+       MODULE 3: WEIGHTED SCORING & CCP ENGINE
+       ========================================================================== */
+    const ScoringEngine = {
+      calculate(template, responses) {
+        let totalEarned = 0;
+        let totalPossible = 0;
+        let answeredCount = 0;
+        let totalActiveCriteria = 0;
+        let criticalFailures = [];
+        let nonConformances = [];
+        const categoryBreakdown = [];
+
+        (template.categories || []).forEach(cat => {
+          let catEarned = 0;
+          let catPossible = 0;
+          let catAnswered = 0;
+          const activeItems = (cat.criteria || []).filter(c => !c.archived);
+
+          activeItems.forEach(crit => {
+            totalActiveCriteria++;
+            const resp = responses[crit.id];
+            const weight = Number(crit.weight) || 1;
+
+            if (resp && resp.status) {
+              answeredCount++;
+              catAnswered++;
+
+              // N/A items are strictly excluded from the denominator
+              if (resp.status === "compliant") {
+                catEarned += weight;
+                catPossible += weight;
+                totalEarned += weight;
+                totalPossible += weight;
+              } else if (resp.status === "non_compliant") {
+                catPossible += weight;
+                totalPossible += weight;
+
+                const ncEntry = {
+                  criterionId: crit.id,
+                  code: crit.code,
+                  categoryName: cat.name,
+                  text: crit.text,
+                  weight,
+                  is_critical_ccp: !!crit.is_critical_ccp,
+                  notes: resp.notes || "",
+                  photos: resp.photos || [],
+                  capa: resp.capa || { action: "", manager: "", dueDate: "", status: "Open" }
+                };
+                nonConformances.push(ncEntry);
+                if (crit.is_critical_ccp) {
+                  criticalFailures.push(ncEntry);
+                }
+              }
+            }
+          });
+
+          const catPct = catPossible > 0 ? Math.round((catEarned / catPossible) * 100) : null;
+          categoryBreakdown.push({
+            categoryId: cat.id,
+            name: cat.name,
+            earned: catEarned,
+            possible: catPossible,
+            percentage: catPct,
+            answered: catAnswered,
+            total: activeItems.length
+          });
+        });
+
+        const overallPercentage = totalPossible > 0 ? Math.round((totalEarned / totalPossible) * 100) : 100;
+
+        return {
+          totalEarned,
+          totalPossible,
+          overallPercentage,
+          answeredCount,
+          totalActiveCriteria,
+          hasCriticalViolation: criticalFailures.length > 0,
+          criticalFailures,
+          nonConformances,
+          categoryBreakdown
+        };
+      }
+    };
+
+    /* ==========================================================================
+       MODULE 4: IMAGE COMPRESSION & HTML CANVAS SIGNATURE PAD
+       ========================================================================== */
+    const MediaUtils = {
+      compressImageFile(file, maxWidth = 1024, quality = 0.75) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxWidth) {
+                h = Math.round((h * maxWidth) / w);
+                w = maxWidth;
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL("image/jpeg", quality));
+            };
+            img.onerror = reject;
+            img.src = ev.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      },
+
+      initSignaturePad(canvasId, initialDataUrl, onChange) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+
+        // Match internal pixel buffer to CSS display size
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width || 420;
+        canvas.height = 150;
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        if (initialDataUrl) {
+          const img = new Image();
+          img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          img.src = initialDataUrl;
+        }
+
+        let drawing = false;
+        let hasStrokes = !!initialDataUrl;
+
+        const getPos = (e) => {
+          const r = canvas.getBoundingClientRect();
+          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+          return { x: clientX - r.left, y: clientY - r.top };
+        };
+
+        const start = (e) => {
+          e.preventDefault();
+          drawing = true;
+          hasStrokes = true;
+          const p = getPos(e);
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+        };
+
+        const move = (e) => {
+          if (!drawing) return;
+          e.preventDefault();
+          const p = getPos(e);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+        };
+
+        const end = () => {
+          if (!drawing) return;
+          drawing = false;
+          if (onChange) onChange(hasStrokes ? canvas.toDataURL("image/png") : null);
+        };
+
+        canvas.addEventListener("mousedown", start);
+        canvas.addEventListener("mousemove", move);
+        window.addEventListener("mouseup", end);
+
+        canvas.addEventListener("touchstart", start, { passive: false });
+        canvas.addEventListener("touchmove", move, { passive: false });
+        canvas.addEventListener("touchend", end);
+
+        return {
+          clear() {
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            hasStrokes = false;
+            if (onChange) onChange(null);
+          }
+        };
+      }
+    };
+
+    /* ==========================================================================
+       MODULE 5: SVG CHART GENERATORS (EVOLUTION & CATEGORY BARS)
+       ========================================================================== */
+    const Charts = {
+      renderTrendSVG(audits) {
+        if (!audits || audits.length === 0) {
+          return `<div style="padding:28px;text-align:center;color:var(--text-muted);">No completed inspections yet for this selection.</div>`;
+        }
+        const sorted = [...audits].sort((a, b) => new Date(a.date) - new Date(b.date));
+        const W = 760, H = 250;
+        const padL = 48, padR = 28, padT = 24, padB = 46;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const points = sorted.map((a, i) => {
+          const x = sorted.length === 1
+            ? padL + plotW / 2
+            : padL + (i / (sorted.length - 1)) * plotW;
+          const score = a.scoreSummary.overallPercentage;
+          const y = padT + plotH - (score / 100) * plotH;
+          return { x, y, score, date: a.date, critical: a.scoreSummary.hasCriticalViolation, id: a.id };
+        });
+
+        const gridLines = [100, 85, 70, 50].map(val => {
+          const y = padT + plotH - (val / 100) * plotH;
+          return `
+            <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#D9D9D9" stroke-dasharray="${val === 85 ? '4 4' : 'none'}" />
+            <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#666666">${val}%</text>
+          `;
+        }).join("");
+
+        const polyline = points.map(p => `${p.x},${p.y}`).join(" ");
+        const areaPath = points.length > 1
+          ? `M ${points[0].x},${padT + plotH} L ${polyline} L ${points[points.length - 1].x},${padT + plotH} Z`
+          : "";
+
+        const dots = points.map(p => {
+          const dLabel = new Date(p.date).toLocaleDateString("en-CA", { month: "short", day: "numeric" });
+          const fill = p.critical ? "#ED1C24" : (p.score >= 85 ? "#2E7D32" : "#F57C00");
+          return `
+            <g style="cursor:pointer" onclick="App.openReport('${p.id}')">
+              ${p.critical ? `<circle cx="${p.x}" cy="${p.y}" r="11" fill="#F5A3A6" opacity="0.6"/>` : ""}
+              <circle cx="${p.x}" cy="${p.y}" r="6" fill="${fill}" stroke="#FFFFFF" stroke-width="2"/>
+              <text x="${p.x}" y="${p.y - 12}" text-anchor="middle" font-size="12" font-weight="800" fill="#000000">${p.score}%${p.critical ? '!' : ''}</text>
+              <text x="${p.x}" y="${H - 14}" text-anchor="middle" font-size="11" fill="#666666">${dLabel}</text>
+            </g>
+          `;
+        }).join("");
+
+        return `
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;" role="img" aria-label="Department Audit Score Evolution Chart">
+            ${gridLines}
+            ${areaPath ? `<path d="${areaPath}" fill="#ED1C24" fill-opacity="0.08"/>` : ""}
+            ${points.length > 1 ? `<polyline fill="none" stroke="#ED1C24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${polyline}"/>` : ""}
+            ${dots}
+          </svg>
+        `;
+      },
+
+      renderCategoryBarsSVG(audits) {
+        if (!audits || audits.length === 0) return "";
+        const map = {};
+        audits.forEach(a => {
+          (a.scoreSummary.categoryBreakdown || []).forEach(c => {
+            if (c.percentage !== null) {
+              if (!map[c.name]) map[c.name] = { sum: 0, count: 0 };
+              map[c.name].sum += c.percentage;
+              map[c.name].count += 1;
+            }
+          });
+        });
+
+        const entries = Object.entries(map).map(([name, v]) => ({
+          name,
+          avg: Math.round(v.sum / v.count)
+        }));
+
+        if (entries.length === 0) return "";
+
+        return entries.map(e => {
+          const color = e.avg >= 85 ? "#2E7D32" : e.avg >= 70 ? "#F57C00" : "#ED1C24";
+          return `
+            <div style="margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;font-size:0.88rem;font-weight:700;margin-bottom:4px;">
+                <span>${Utils.escapeHtml(e.name)}</span>
+                <span style="color:${color}">${e.avg}%</span>
+              </div>
+              <div style="background:#D9D9D9;height:12px;border-radius:999px;overflow:hidden;">
+                <div style="width:${e.avg}%;height:100%;background:${color};border-radius:999px;"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    };
+
+    /* ==========================================================================
+       MODULE 6: UTILITIES & MAIN APPLICATION CONTROLLER
+       ========================================================================== */
+    const Utils = {
+      escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      },
+      formatDate(iso) {
+        if (!iso) return "—";
+        return new Date(iso).toLocaleDateString("en-CA", {
+          year: "numeric", month: "short", day: "numeric"
+        });
+      },
+      formatDateTime(iso) {
+        if (!iso) return "—";
+        return new Date(iso).toLocaleString("en-CA", {
+          year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
+        });
+      },
+      toast(msg, type = "default") {
+        const root = document.getElementById("toastRoot");
+        const el = document.createElement("div");
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        root.appendChild(el);
+        setTimeout(() => el.remove(), 3400);
+      },
+      closeModal() {
+        document.getElementById("modalRoot").innerHTML = "";
+      }
+    };
+
+    const App = {
+      route: "dashboard",
+      departments: [],
+      templates: [],
+      audits: [],
+      activeAudit: null,
+      activeCategoryTab: "ALL",
+      selectedReportId: null,
+      trendDeptId: "dept_deli_prepared",
+      configDeptId: "dept_meat_seafood",
+      sigPads: { auditor: null, manager: null },
+
+      async init() {
+        try {
+          await Storage.init();
+          await this.reloadData();
+          this.updateHeader();
+          this.navigate("dashboard");
+        } catch (err) {
+          console.error(err);
+          document.getElementById("appMain").innerHTML = `
+            <div class="card" style="border-color:var(--noncompliant);">
+              <h2>Storage Initialization Error</h2>
+              <p>SafeAisle requires browser IndexedDB access. If you are in Private Browsing mode, please switch to a standard Safari tab.</p>
+            </div>
+          `;
+        }
+      },
+
+      async reloadData() {
+        this.departments = await Storage.getAll("departments");
+        this.templates = await Storage.getAll("templates");
+        this.audits = await Storage.getAll("audits");
+        this.audits.sort((a, b) => new Date(b.date) - new Date(a.date));
+      },
+
+      updateHeader() {
+        const settings = Storage.getSettings();
+        document.getElementById("headerStoreSubtitle").textContent =
+          `${settings.storeName} (${settings.storeCode}) • CFIA / HACCP`;
+
+        const badge = document.getElementById("headerBackupBadge");
+        if (!settings.lastBackupDate) {
+          badge.className = "backup-pill warn";
+          badge.innerHTML = `⚠ Backup Needed`;
+        } else {
+          const days = Math.floor((Date.now() - new Date(settings.lastBackupDate).getTime()) / 86400000);
+          if (days >= 7) {
+            badge.className = "backup-pill warn";
+            badge.innerHTML = `⚠ Backup ${days}d ago`;
+          } else {
+            badge.className = "backup-pill ok";
+            badge.innerHTML = `✓ Backed up ${days === 0 ? 'today' : days + 'd ago'}`;
+          }
+        }
+      },
+
+      navigate(route, params = {}) {
+        this.route = route;
+        document.querySelectorAll(".nav-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.route === route);
+        });
+
+        if (params.departmentId && route === "audit") {
+          this.startNewAudit(params.departmentId);
+          return;
+        }
+        if (params.departmentId && route === "reports") {
+          this.trendDeptId = params.departmentId;
+        }
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        this.render();
+      },
+
+      render() {
+        const main = document.getElementById("appMain");
+        switch (this.route) {
+          case "dashboard": main.innerHTML = this.viewDashboard(); break;
+          case "audit":
+            main.innerHTML = this.viewAudit();
+            this.bindAuditSignatures();
+            break;
+          case "report_detail": main.innerHTML = this.viewReportDetail(); break;
+          case "reports": main.innerHTML = this.viewReportsAndTrends(); break;
+          case "templates": main.innerHTML = this.viewTemplatesConfig(); break;
+          case "settings": main.innerHTML = this.viewSettingsAndBackup(); break;
+        }
+      },
+
+      /* ------------------------------------------------------------------------
+         VIEW 1: DASHBOARD / STORE OVERVIEW
+         ------------------------------------------------------------------------ */
+      viewDashboard() {
+        const draft = Storage.getDraft();
+        const activeDepts = this.departments.filter(d => d.active !== false);
+
+        // Compute KPIs
+        const now = new Date();
+        const thisMonthAudits = this.audits.filter(a => {
+          const d = new Date(a.date);
+          return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+        });
+
+        let openCapas = 0;
+        let criticalAuditsCount = 0;
+        let latestScores = [];
+
+        activeDepts.forEach(d => {
+          const deptAudits = this.audits.filter(a => a.departmentId === d.id);
+          if (deptAudits.length > 0) {
+            latestScores.push(deptAudits[0].scoreSummary.overallPercentage);
+            if (deptAudits[0].scoreSummary.hasCriticalViolation) criticalAuditsCount++;
+          }
+        });
+
+        this.audits.forEach(a => {
+          (a.scoreSummary.nonConformances || []).forEach(nc => {
+            if (!nc.capa || nc.capa.status !== "Resolved") openCapas++;
+          });
+        });
+
+        const avgScore = latestScores.length
+          ? Math.round(latestScores.reduce((s, v) => s + v, 0) / latestScores.length)
+          : 0;
+
+        const deptCardsHtml = activeDepts.map(dept => {
+          const deptAudits = this.audits.filter(a => a.departmentId === dept.id);
+          const latest = deptAudits[0] || null;
+          const score = latest ? latest.scoreSummary.overallPercentage : null;
+          const hasCrit = latest ? latest.scoreSummary.hasCriticalViolation : false;
+
+          let scoreBg = "var(--bg-subtle)";
+          let scoreColor = "var(--text-secondary)";
+          if (score !== null) {
+            if (hasCrit || score < 70) { scoreBg = "var(--noncompliant-bg)"; scoreColor = "var(--noncompliant)"; }
+            else if (score < 85) { scoreBg = "var(--warning-bg)"; scoreColor = "var(--warning)"; }
+            else { scoreBg = "var(--compliant-bg)"; scoreColor = "var(--compliant)"; }
+          }
+
+          return `
+            <div class="card dept-card ${hasCrit ? 'has-critical' : ''}">
+              <div>
+                <div class="dept-card-top">
+                  <div>
+                    <span class="dept-code">${Utils.escapeHtml(dept.code)}</span>
+                    <h3 class="dept-name">${Utils.escapeHtml(dept.name)}</h3>
+                    <div style="font-size:0.82rem;color:var(--text-muted);margin-top:3px;">
+                      Mgr: ${Utils.escapeHtml(dept.defaultManager || "Unassigned")}
+                    </div>
+                  </div>
+                  <div class="score-ring" style="background:${scoreBg};color:${scoreColor};">
+                    ${score !== null ? score + "%" : "N/A"}
+                  </div>
+                </div>
+
+                <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                  ${latest
+                    ? `<span class="badge badge-neutral">Last: ${Utils.formatDate(latest.date)}</span>`
+                    : `<span class="badge badge-warning">No audits recorded</span>`}
+                  ${hasCrit ? `<span class="badge badge-critical">⚠ Critical CCP Flag</span>` : ""}
+                  ${latest && !hasCrit ? `<span class="badge badge-compliant">✓ No CCP Violations</span>` : ""}
+                </div>
+              </div>
+
+              <div class="dept-actions">
+                <button class="btn-primary btn-sm" onclick="App.startNewAudit('${dept.id}')">+ Start Audit</button>
+                <button class="btn-secondary btn-sm" onclick="App.navigate('reports', { departmentId: '${dept.id}' })">Evolution</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">Store Food Safety Overview</h1>
+              <p class="section-subtitle">Preventive Control Plan (PCP) &amp; Department Audit Readiness</p>
+            </div>
+            <button class="btn-primary" onclick="App.navigate('audit')">+ Conduct New Inspection</button>
+          </div>
+
+          ${draft ? `
+            <div class="card" style="background:#FFF3E0;border-color:#F57C00;margin-bottom:18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+              <div>
+                <strong style="color:#000000;">In-Progress Audit Draft Saved</strong>
+                <div style="font-size:0.88rem;color:#666666;">Department: ${Utils.escapeHtml(draft.departmentName)} • Started ${Utils.formatDateTime(draft.date)}</div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn-primary btn-sm" onclick="App.resumeDraft()">Resume Audit</button>
+                <button class="btn-secondary btn-sm" onclick="App.discardDraft()">Discard</button>
+              </div>
+            </div>
+          ` : ""}
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Store Avg Score</div>
+              <div class="kpi-value" style="color:var(--primary);">${avgScore}%</div>
+              <div class="kpi-meta">Across ${latestScores.length} active departments</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Audits This Month</div>
+              <div class="kpi-value">${thisMonthAudits.length}</div>
+              <div class="kpi-meta">${this.audits.length} total historical visits</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Open CAPAs</div>
+              <div class="kpi-value" style="color:${openCapas > 0 ? 'var(--warning)' : 'var(--compliant)'};">${openCapas}</div>
+              <div class="kpi-meta">Corrective actions pending</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Critical CCP Alerts</div>
+              <div class="kpi-value" style="color:${criticalAuditsCount > 0 ? 'var(--noncompliant)' : 'var(--compliant)'};">${criticalAuditsCount}</div>
+              <div class="kpi-meta">Latest department inspections</div>
+            </div>
+          </div>
+
+          <h2 style="font-size:1.1rem;font-weight:800;margin:0 0 12px;">Grocery Store Departments</h2>
+          <div class="dept-grid">${deptCardsHtml}</div>
+        `;
+      },
+
+      /* ------------------------------------------------------------------------
+         VIEW 2: CONDUCT AUDIT (IPAD FLOOR MODE)
+         ------------------------------------------------------------------------ */
+      startNewAudit(departmentId) {
+        const dept = this.departments.find(d => d.id === departmentId) || this.departments[0];
+        const tpl = this.templates.find(t => t.departmentId === dept.id);
+        const settings = Storage.getSettings();
+
+        this.activeAudit = {
+          id: "aud_" + Date.now(),
+          departmentId: dept.id,
+          departmentName: dept.name,
+          departmentCode: dept.code,
+          defaultManager: dept.defaultManager || "",
+          auditorName: settings.defaultAuditor || "",
+          date: new Date().toISOString().slice(0, 16),
+          templateSnapshot: JSON.parse(JSON.stringify(tpl)),
+          responses: {},
+          auditorSignature: null,
+          managerSignature: null,
+          generalNotes: ""
+        };
+        this.activeCategoryTab = "ALL";
+        Storage.saveDraft(this.activeAudit);
+        this.route = "audit";
+        document.querySelectorAll(".nav-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.route === "audit");
+        });
+        this.render();
+      },
+
+      resumeDraft() {
+        const draft = Storage.getDraft();
+        if (draft) {
+          this.activeAudit = draft;
+          this.activeCategoryTab = "ALL";
+          this.route = "audit";
+          this.render();
+        }
+      },
+
+      discardDraft() {
+        Storage.clearDraft();
+        this.activeAudit = null;
+        Utils.toast("Draft discarded.");
+        this.render();
+      },
+
+      changeAuditDepartment(newDeptId) {
+        this.startNewAudit(newDeptId);
+      },
+
+      setCriterionResponse(criterionId, status) {
+        if (!this.activeAudit) return;
+        const prev = this.activeAudit.responses[criterionId] || { notes: "", photos: [], capa: null };
+        const nextCapa = status === "non_compliant"
+          ? (prev.capa || {
+              action: "",
+              manager: this.activeAudit.defaultManager || "",
+              dueDate: new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10),
+              status: "Open"
+            })
+          : null;
+
+        this.activeAudit.responses[criterionId] = {
+          ...prev,
+          status,
+          capa: nextCapa
+        };
+        Storage.saveDraft(this.activeAudit);
+        this.render();
+      },
+
+      updateCriterionField(criterionId, field, value) {
+        if (!this.activeAudit) return;
+        const prev = this.activeAudit.responses[criterionId] || { status: null, notes: "", photos: [], capa: null };
+        prev[field] = value;
+        this.activeAudit.responses[criterionId] = prev;
+        Storage.saveDraft(this.activeAudit);
+      },
+
+      updateCapaField(criterionId, field, value) {
+        if (!this.activeAudit) return;
+        const prev = this.activeAudit.responses[criterionId];
+        if (prev && prev.capa) {
+          prev.capa[field] = value;
+          Storage.saveDraft(this.activeAudit);
+        }
+      },
+
+      async handlePhotoCapture(criterionId, inputEl) {
+        if (!inputEl.files || inputEl.files.length === 0) return;
+        const prev = this.activeAudit.responses[criterionId] || { status: null, notes: "", photos: [], capa: null };
+        const remaining = 3 - (prev.photos ? prev.photos.length : 0);
+        if (remaining <= 0) {
+          Utils.toast("Maximum 3 photos per checklist item.", "error");
+          return;
+        }
+
+        const filesToProcess = Array.from(inputEl.files).slice(0, remaining);
+        for (const f of filesToProcess) {
+          try {
+            const dataUrl = await MediaUtils.compressImageFile(f, 1024, 0.75);
+            prev.photos.push(dataUrl);
+          } catch (e) {
+            Utils.toast("Could not process image.", "error");
+          }
+        }
+        this.activeAudit.responses[criterionId] = prev;
+        Storage.saveDraft(this.activeAudit);
+        this.render();
+        Utils.toast("Photo attached & compressed.");
+      },
+
+      removePhoto(criterionId, photoIndex) {
+        const prev = this.activeAudit.responses[criterionId];
+        if (prev && prev.photos) {
+          prev.photos.splice(photoIndex, 1);
+          Storage.saveDraft(this.activeAudit);
+          this.render();
+        }
+      },
+
+      viewAudit() {
+        if (!this.activeAudit) {
+          const draft = Storage.getDraft();
+          if (draft) {
+            this.activeAudit = draft;
+          } else {
+            this.startNewAudit(this.departments[0].id);
+            return "";
+          }
+        }
+
+        const a = this.activeAudit;
+        const tpl = a.templateSnapshot;
+        const score = ScoringEngine.calculate(tpl, a.responses);
+
+        const activeCatSummary = this.activeCategoryTab !== "ALL"
+          ? score.categoryBreakdown.find(c => c.categoryId === this.activeCategoryTab)
+          : null;
+
+        const categoriesToRender = this.activeCategoryTab === "ALL"
+          ? tpl.categories
+          : tpl.categories.filter(c => c.id === this.activeCategoryTab);
+
+        return `
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">Food Safety Inspection</h1>
+              <p class="section-subtitle">${Utils.escapeHtml(tpl.title)}</p>
+            </div>
+            <button class="btn-secondary btn-sm" onclick="App.discardDraft(); App.navigate('dashboard');">Cancel Audit</button>
+          </div>
+
+          <!-- Inspection Header Metadata -->
+          <div class="card" style="margin-bottom:16px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));gap:12px;">
+              <div>
+                <label style="font-size:0.8rem;font-weight:700;color:var(--text-secondary);">Department</label>
+                <select onchange="App.changeAuditDepartment(this.value)">
+                  ${this.departments.filter(d => d.active !== false).map(d =>
+                    `<option value="${d.id}" ${d.id === a.departmentId ? "selected" : ""}>${Utils.escapeHtml(d.code)} — ${Utils.escapeHtml(d.name)}</option>`
+                  ).join("")}
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.8rem;font-weight:700;color:var(--text-secondary);">Auditor Name</label>
+                <input type="text" value="${Utils.escapeHtml(a.auditorName)}" oninput="App.activeAudit.auditorName=this.value; Storage.saveDraft(App.activeAudit);" placeholder="Enter auditor name" />
+              </div>
+              <div>
+                <label style="font-size:0.8rem;font-weight:700;color:var(--text-secondary);">Inspection Date &amp; Time</label>
+                <input type="datetime-local" value="${Utils.escapeHtml(a.date)}" onchange="App.activeAudit.date=this.value; Storage.saveDraft(App.activeAudit);" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Sticky Live Score & Category Filter Bar -->
+          <div class="audit-sticky-bar">
+            <div class="live-metrics-row">
+              <div class="live-score-box">
+                <div>
+                  <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);">Live Audit Score</div>
+                  <div class="live-score-num" style="color:${score.hasCriticalViolation ? 'var(--noncompliant)' : 'var(--primary)'};">
+                    ${score.overallPercentage}%
+                    <span style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);">(${score.totalEarned}/${score.totalPossible} pts)</span>
+                  </div>
+                </div>
+                ${activeCatSummary ? `
+                  <div style="padding-left:14px;border-left:1px solid var(--border);">
+                    <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);">Category Score</div>
+                    <div style="font-size:1.25rem;font-weight:800;">
+                      ${activeCatSummary.percentage !== null ? activeCatSummary.percentage + "%" : "N/A"}
+                    </div>
+                  </div>
+                ` : ""}
+              </div>
+
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="badge badge-neutral">${score.answeredCount} / ${score.totalActiveCriteria} Evaluated</span>
+              </div>
+            </div>
+
+            ${score.hasCriticalViolation ? `
+              <div class="critical-banner">
+                <span>⚠ CRITICAL CCP VIOLATION DETECTED (${score.criticalFailures.length}) — Immediate Corrective Action Required!</span>
+              </div>
+            ` : ""}
+
+            <div class="cat-tabs-scroll">
+              <button class="cat-tab ${this.activeCategoryTab === 'ALL' ? 'active' : ''}" onclick="App.activeCategoryTab='ALL'; App.render();">
+                All Categories (${score.answeredCount}/${score.totalActiveCriteria})
+              </button>
+              ${tpl.categories.map(cat => {
+                const b = score.categoryBreakdown.find(x => x.categoryId === cat.id);
+                return `
+                  <button class="cat-tab ${this.activeCategoryTab === cat.id ? 'active' : ''}" onclick="App.activeCategoryTab='${cat.id}'; App.render();">
+                    ${Utils.escapeHtml(cat.name)} (${b ? b.answered + '/' + b.total : ''})
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <!-- Criteria Checklist -->
+          ${categoriesToRender.map(cat => {
+            const catBreak = score.categoryBreakdown.find(c => c.categoryId === cat.id);
+            const activeCriteria = (cat.criteria || []).filter(c => !c.archived);
+            return `
+              <div style="margin-bottom:24px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 4px;">
+                  <h2 style="font-size:1.15rem;font-weight:800;margin:0;color:var(--primary);">${Utils.escapeHtml(cat.name)}</h2>
+                  <span class="badge badge-neutral">Category Score: ${catBreak && catBreak.percentage !== null ? catBreak.percentage + '%' : 'Pending'}</span>
+                </div>
+
+                ${activeCriteria.map(crit => {
+                  const resp = a.responses[crit.id] || { status: null, notes: "", photos: [], capa: null };
+                  const stateClass = resp.status === "compliant" ? "state-compliant"
+                    : resp.status === "non_compliant" ? "state-noncompliant"
+                    : resp.status === "na" ? "state-na" : "";
+
+                  return `
+                    <div class="criterion-card ${stateClass}">
+                      <div class="criterion-meta">
+                        <span class="badge badge-neutral">${Utils.escapeHtml(crit.code)}</span>
+                        <span class="badge badge-weight">Weight: ${crit.weight} pts</span>
+                        ${crit.is_critical_ccp ? `<span class="badge badge-critical">★ CRITICAL CCP</span>` : ""}
+                      </div>
+
+                      <p class="criterion-text">${Utils.escapeHtml(crit.text)}</p>
+                      ${crit.guidance ? `<div class="criterion-guidance"><strong>Inspector Guidance:</strong> ${Utils.escapeHtml(crit.guidance)}</div>` : ""}
+
+                      <div class="response-group">
+                        <button type="button" class="resp-btn ${resp.status === 'compliant' ? 'selected-compliant' : ''}"
+                          onclick="App.setCriterionResponse('${crit.id}', 'compliant')">✓ Compliant</button>
+                        <button type="button" class="resp-btn ${resp.status === 'non_compliant' ? 'selected-noncompliant' : ''}"
+                          onclick="App.setCriterionResponse('${crit.id}', 'non_compliant')">✕ Non-Compliant</button>
+                        <button type="button" class="resp-btn ${resp.status === 'na' ? 'selected-na' : ''}"
+                          onclick="App.setCriterionResponse('${crit.id}', 'na')">— N/A</button>
+                      </div>
+
+                      <div class="evidence-row">
+                        <div>
+                          <label style="font-size:0.78rem;font-weight:700;color:var(--text-secondary);">Auditor Observations / Thermometer Readings</label>
+                          <textarea placeholder="Record temperatures, lot numbers, or observations..."
+                            oninput="App.updateCriterionField('${crit.id}', 'notes', this.value)">${Utils.escapeHtml(resp.notes || "")}</textarea>
+                        </div>
+
+                        <div>
+                          <label style="font-size:0.78rem;font-weight:700;color:var(--text-secondary);display:block;margin-bottom:4px;">
+                            Photo Evidence (${(resp.photos || []).length}/3)
+                          </label>
+                          ${(resp.photos || []).length < 3 ? `
+                            <label class="btn-secondary" style="cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;font-weight:600;min-height:46px;">
+                              📷 Take / Add Photo
+                              <input type="file" accept="image/*" capture="environment" style="display:none;"
+                                onchange="App.handlePhotoCapture('${crit.id}', this)" />
+                            </label>
+                          ` : `<span class="badge badge-neutral">Max 3 photos reached</span>`}
+                        </div>
+                      </div>
+
+                      ${(resp.photos && resp.photos.length > 0) ? `
+                        <div class="photo-strip">
+                          ${resp.photos.map((src, idx) => `
+                            <div class="photo-thumb-wrap">
+                              <img src="${src}" alt="Evidence ${idx + 1}" />
+                              <button type="button" class="photo-del-btn" onclick="App.removePhoto('${crit.id}', ${idx})" title="Remove photo">✕</button>
+                            </div>
+                          `).join("")}
+                        </div>
+                      ` : ""}
+
+                      ${resp.status === "non_compliant" && resp.capa ? `
+                        <div class="capa-box">
+                          <div class="capa-box-title">⚠ Corrective &amp; Preventive Action (CAPA) Required</div>
+                          <div>
+                            <label style="font-size:0.78rem;font-weight:700;color:#000000;">Required Corrective Action</label>
+                            <textarea placeholder="Specify immediate containment & root-cause corrective action..."
+                              oninput="App.updateCapaField('${crit.id}', 'action', this.value)">${Utils.escapeHtml(resp.capa.action || "")}</textarea>
+                          </div>
+                          <div class="capa-grid">
+                            <div>
+                              <label style="font-size:0.78rem;font-weight:700;color:#000000;">Assigned Department Manager</label>
+                              <input type="text" value="${Utils.escapeHtml(resp.capa.manager || "")}"
+                                oninput="App.updateCapaField('${crit.id}', 'manager', this.value)" />
+                            </div>
+                            <div>
+                              <label style="font-size:0.78rem;font-weight:700;color:#000000;">Target Due Date</label>
+                              <input type="date" value="${Utils.escapeHtml(resp.capa.dueDate || "")}"
+                                onchange="App.updateCapaField('${crit.id}', 'dueDate', this.value)" />
+                            </div>
+                          </div>
+                        </div>
+                      ` : ""}
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            `;
+          }).join("")}
+
+          <!-- Audit Summary & Digital Sign-Off -->
+          <div class="card" style="margin-top:20px;">
+            <h3 style="margin:0 0 10px;font-size:1.15rem;font-weight:800;">General Visit Summary &amp; Digital Sign-Off</h3>
+            <div>
+              <label style="font-size:0.8rem;font-weight:700;color:var(--text-secondary);">Closing Remarks / General Notes</label>
+              <textarea placeholder="Overall department condition, staff hygiene, or follow-up notes..."
+                oninput="App.activeAudit.generalNotes=this.value; Storage.saveDraft(App.activeAudit);">${Utils.escapeHtml(a.generalNotes || "")}</textarea>
+            </div>
+
+            <div class="sig-grid">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <label style="font-size:0.85rem;font-weight:700;">Auditor Signature</label>
+                  <button type="button" class="btn-ghost btn-sm" onclick="App.sigPads.auditor && App.sigPads.auditor.clear()">Clear</button>
+                </div>
+                <div class="sig-pad-container">
+                  <canvas id="canvasAuditorSig" class="sig-canvas"></canvas>
+                </div>
+              </div>
+
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <label style="font-size:0.85rem;font-weight:700;">Department Manager Acknowledgement</label>
+                  <button type="button" class="btn-ghost btn-sm" onclick="App.sigPads.manager && App.sigPads.manager.clear()">Clear</button>
+                </div>
+                <div class="sig-pad-container">
+                  <canvas id="canvasManagerSig" class="sig-canvas"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:20px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px;">
+              <button type="button" class="btn-secondary" onclick="Storage.saveDraft(App.activeAudit); Utils.toast('Draft saved locally.', 'success');">
+                Save Draft
+              </button>
+              <button type="button" class="btn-primary" style="padding:12px 24px;font-size:1.05rem;" onclick="App.completeAndSaveAudit()">
+                ✓ Complete &amp; Generate Audit Report
+              </button>
+            </div>
+          </div>
+        `;
+      },
+
+      bindAuditSignatures() {
+        if (!this.activeAudit) return;
+        this.sigPads.auditor = MediaUtils.initSignaturePad("canvasAuditorSig", this.activeAudit.auditorSignature, (url) => {
+          this.activeAudit.auditorSignature = url;
+          Storage.saveDraft(this.activeAudit);
+        });
+        this.sigPads.manager = MediaUtils.initSignaturePad("canvasManagerSig", this.activeAudit.managerSignature, (url) => {
+          this.activeAudit.managerSignature = url;
+          Storage.saveDraft(this.activeAudit);
+        });
+      },
+
+      async completeAndSaveAudit() {
+        if (!this.activeAudit) return;
+        const score = ScoringEngine.calculate(this.activeAudit.templateSnapshot, this.activeAudit.responses);
+
+        if (score.answeredCount === 0) {
+          Utils.toast("Please evaluate at least one checklist item before completing.", "error");
+          return;
+        }
+
+        const finalized = {
+          ...this.activeAudit,
+          date: new Date(this.activeAudit.date || Date.now()).toISOString(),
+          scoreSummary: score
+        };
+
+        await Storage.put("audits", finalized);
+        Storage.clearDraft();
+        this.activeAudit = null;
+        await this.reloadData();
+        Utils.toast("Inspection saved! Opening official report.", "success");
+        this.openReport(finalized.id);
+      },
+
+      /* ------------------------------------------------------------------------
+         VIEW 3: SINGLE INSPECTION REPORT (PRINT-READY PDF VIEW)
+         ------------------------------------------------------------------------ */
+      openReport(auditId) {
+        this.selectedReportId = auditId;
+        this.route = "report_detail";
+        document.querySelectorAll(".nav-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.route === "reports");
+        });
+        window.scrollTo({ top: 0 });
+        this.render();
+      },
+
+      viewReportDetail() {
+        const audit = this.audits.find(a => a.id === this.selectedReportId);
+        if (!audit) {
+          return `<div class="card"><p>Report not found.</p><button class="btn-primary" onclick="App.navigate('reports')">Back to Reports</button></div>`;
+        }
+
+        const settings = Storage.getSettings();
+        const s = audit.scoreSummary;
+
+        return `
+          <div class="section-header no-print">
+            <button class="btn-secondary btn-sm" onclick="App.navigate('reports')">← All Reports &amp; Trends</button>
+            <button class="btn-primary" onclick="window.print()">🖨 Print / Save as PDF</button>
+          </div>
+
+          <div class="card" style="border-top:6px solid ${s.hasCriticalViolation ? 'var(--noncompliant)' : 'var(--primary)'};margin-bottom:16px;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px;">
+              <div>
+                <div style="font-size:0.8rem;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:0.05em;">
+                  SafeAisle — Retail Food Safety &amp; Quality Audit Report
+                </div>
+                <h1 style="margin:4px 0;font-size:1.55rem;font-weight:900;">${Utils.escapeHtml(audit.departmentName)} (${Utils.escapeHtml(audit.departmentCode)})</h1>
+                <div style="font-size:0.9rem;color:var(--text-secondary);">
+                  <strong>Facility:</strong> ${Utils.escapeHtml(settings.storeName)} (${Utils.escapeHtml(settings.storeCode)})<br/>
+                  <strong>Inspection Date:</strong> ${Utils.formatDateTime(audit.date)} &nbsp;|&nbsp;
+                  <strong>Auditor:</strong> ${Utils.escapeHtml(audit.auditorName || "N/A")}
+                </div>
+              </div>
+
+              <div style="text-align:right;background:${s.hasCriticalViolation ? 'var(--noncompliant-bg)' : 'var(--compliant-bg)'};padding:14px 20px;border-radius:12px;border:1.5px solid ${s.hasCriticalViolation ? 'var(--noncompliant-border)' : 'var(--compliant-border)'};">
+                <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--text-secondary);">Overall Score</div>
+                <div style="font-size:2.1rem;font-weight:900;color:${s.hasCriticalViolation ? 'var(--noncompliant)' : 'var(--primary)'};">
+                  ${s.overallPercentage}%
+                </div>
+                <div style="font-size:0.82rem;font-weight:700;">${s.totalEarned} / ${s.totalPossible} pts (N/A excluded)</div>
+              </div>
+            </div>
+
+            ${s.hasCriticalViolation ? `
+              <div class="critical-banner" style="animation:none;margin-top:16px;">
+                ⚠ CRITICAL CCP VIOLATION FLAGGED — ${s.criticalFailures.length} Critical Control Point deviation(s) recorded during this inspection.
+              </div>
+            ` : ""}
+          </div>
+
+          <!-- Category Score Breakdown -->
+          <div class="card" style="margin-bottom:16px;">
+            <h2 style="margin:0 0 12px;font-size:1.1rem;font-weight:800;">Category Score Breakdown</h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Audit Category / Prerequisite Program</th>
+                  <th>Evaluated</th>
+                  <th>Points Earned</th>
+                  <th>Category Score</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${s.categoryBreakdown.map(c => `
+                  <tr>
+                    <td><strong>${Utils.escapeHtml(c.name)}</strong></td>
+                    <td>${c.answered} / ${c.total}</td>
+                    <td>${c.earned} / ${c.possible}</td>
+                    <td><strong>${c.percentage !== null ? c.percentage + "%" : "N/A"}</strong></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Non-Conformances & CAPAs -->
+          <div class="card" style="margin-bottom:16px;">
+            <h2 style="margin:0 0 12px;font-size:1.1rem;font-weight:800;color:${s.nonConformances.length ? 'var(--noncompliant)' : 'var(--compliant)'};">
+              Non-Conformances &amp; Corrective Actions (${s.nonConformances.length})
+            </h2>
+            ${s.nonConformances.length === 0
+              ? `<p style="color:var(--compliant);font-weight:600;margin:0;">✓ Zero Non-Conformances observed during this inspection.</p>`
+              : s.nonConformances.map(nc => `
+                <div style="padding:12px;border:1px solid var(--noncompliant-border);background:var(--noncompliant-bg);border-radius:8px;margin-bottom:10px;">
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+                    <span class="badge badge-noncompliant">${Utils.escapeHtml(nc.code)}</span>
+                    ${nc.is_critical_ccp ? `<span class="badge badge-critical">★ CRITICAL CCP</span>` : ""}
+                    <span class="badge ${nc.capa?.status === 'Resolved' ? 'badge-compliant' : 'badge-warning'}">CAPA: ${Utils.escapeHtml(nc.capa?.status || 'Open')}</span>
+                  </div>
+                  <div style="font-weight:700;margin-bottom:4px;">${Utils.escapeHtml(nc.text)}</div>
+                  ${nc.notes ? `<div style="font-size:0.88rem;margin-bottom:4px;"><strong>Observation:</strong> ${Utils.escapeHtml(nc.notes)}</div>` : ""}
+                  ${nc.capa ? `
+                    <div style="font-size:0.88rem;color:#000000;">
+                      <strong>Corrective Action:</strong> ${Utils.escapeHtml(nc.capa.action || "Pending")} &nbsp;|&nbsp;
+                      <strong>Owner:</strong> ${Utils.escapeHtml(nc.capa.manager || "—")} &nbsp;|&nbsp;
+                      <strong>Due:</strong> ${Utils.escapeHtml(nc.capa.dueDate || "—")}
+                    </div>
+                  ` : ""}
+                  ${(nc.photos && nc.photos.length > 0) ? `
+                    <div class="photo-strip">
+                      ${nc.photos.map(src => `<div class="photo-thumb-wrap"><img src="${src}" alt="NC Evidence"/></div>`).join("")}
+                    </div>
+                  ` : ""}
+                </div>
+              `).join("")
+            }
+          </div>
+
+          <!-- Full Checklist Record -->
+          <div class="card" style="margin-bottom:16px;">
+            <h2 style="margin:0 0 12px;font-size:1.1rem;font-weight:800;">Complete Inspection Checklist Record</h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:90px;">Code</th>
+                  <th>Audit Criterion</th>
+                  <th style="width:80px;">Weight</th>
+                  <th style="width:130px;">Result</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${audit.templateSnapshot.categories.map(cat => `
+                  <tr><td colspan="4" style="background:var(--bg-subtle);font-weight:800;color:var(--primary);">${Utils.escapeHtml(cat.name)}</td></tr>
+                  ${cat.criteria.filter(c => !c.archived).map(crit => {
+                    const r = audit.responses[crit.id];
+                    const st = r?.status || "unanswered";
+                    const badge = st === "compliant"
+                      ? `<span class="badge badge-compliant">Compliant</span>`
+                      : st === "non_compliant"
+                        ? `<span class="badge badge-noncompliant">Non-Compliant</span>`
+                        : `<span class="badge badge-neutral">N/A</span>`;
+                    return `
+                      <tr>
+                        <td><strong>${Utils.escapeHtml(crit.code)}</strong>${crit.is_critical_ccp ? '<br/><span style="color:var(--noncompliant);font-size:0.72rem;font-weight:800;">CCP</span>' : ''}</td>
+                        <td>
+                          ${Utils.escapeHtml(crit.text)}
+                          ${r?.notes ? `<div style="font-size:0.82rem;color:var(--text-secondary);margin-top:4px;"><em>Notes: ${Utils.escapeHtml(r.notes)}</em></div>` : ""}
+                        </td>
+                        <td>${crit.weight} pts</td>
+                        <td>${badge}</td>
+                      </tr>
+                    `;
+                  }).join("")}
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Signatures Block -->
+          <div class="card">
+            <h3 style="margin:0 0 10px;font-size:1rem;font-weight:800;">Signatures &amp; Verification</h3>
+            <div class="sig-grid">
+              <div>
+                <div style="font-size:0.8rem;font-weight:700;color:var(--text-secondary);margin-bottom:4px;">Auditor Signature</div>
+                <div style="border:1px solid var(--border);border-radius:8px;padding:6px;min-height:90px;background:#FFF;">
+                  ${audit.auditorSignature ? `<img src="${audit.auditorSignature}" style="max-height:85px;max-width:100%;" alt="Auditor Signature"/>` : `<span style="color:var(--text-muted);font-size:0.85rem;">Not signed</span>`}
+                </div>
+              </div>
+              <div>
+                <div style="font-size:0.8rem;font-weight:700;color:var(--text-secondary);margin-bottom:4px;">Department Manager Signature</div>
+                <div style="border:1px solid var(--border);border-radius:8px;padding:6px;min-height:90px;background:#FFF;">
+                  ${audit.managerSignature ? `<img src="${audit.managerSignature}" style="max-height:85px;max-width:100%;" alt="Manager Signature"/>` : `<span style="color:var(--text-muted);font-size:0.85rem;">Not signed</span>`}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      /* ------------------------------------------------------------------------
+         VIEW 4: DEPARTMENT EVOLUTION, TREND CHARTS & CAPA RESOLUTION
+         ------------------------------------------------------------------------ */
+      async resolveCapa(auditId, criterionId) {
+        const audit = this.audits.find(a => a.id === auditId);
+        if (!audit) return;
+        if (audit.responses[criterionId]?.capa) {
+          audit.responses[criterionId].capa.status = "Resolved";
+          audit.responses[criterionId].capa.resolvedDate = new Date().toISOString().slice(0, 10);
+        }
+        const nc = audit.scoreSummary.nonConformances.find(x => x.criterionId === criterionId);
+        if (nc && nc.capa) {
+          nc.capa.status = "Resolved";
+        }
+        await Storage.put("audits", audit);
+        await this.reloadData();
+        Utils.toast("CAPA marked as Resolved.", "success");
+        this.render();
+      },
+
+      viewReportsAndTrends() {
+        const deptAudits = this.audits.filter(a => a.departmentId === this.trendDeptId);
+        const selectedDept = this.departments.find(d => d.id === this.trendDeptId) || this.departments[0];
+
+        // Collect Open CAPAs across all audits (or selected dept)
+        const openCapas = [];
+        this.audits.forEach(a => {
+          (a.scoreSummary.nonConformances || []).forEach(nc => {
+            if (!nc.capa || nc.capa.status !== "Resolved") {
+              openCapas.push({ audit: a, nc });
+            }
+          });
+        });
+
+        return `
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">Reports &amp; Department Evolution</h1>
+              <p class="section-subtitle">Longitudinal score trajectory, category benchmarks &amp; CAPA tracker</p>
+            </div>
+            <div style="min-width:260px;">
+              <select onchange="App.trendDeptId=this.value; App.render();">
+                ${this.departments.map(d =>
+                  `<option value="${d.id}" ${d.id === this.trendDeptId ? "selected" : ""}>${Utils.escapeHtml(d.code)} — ${Utils.escapeHtml(d.name)}</option>`
+                ).join("")}
+              </select>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-bottom:20px;">
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <h2 style="margin:0;font-size:1.05rem;font-weight:800;">Score Trajectory — ${Utils.escapeHtml(selectedDept?.name || "")}</h2>
+                <span style="font-size:0.78rem;color:var(--text-muted);">Tap any point to open PDF report</span>
+              </div>
+              ${Charts.renderTrendSVG(deptAudits)}
+            </div>
+
+            <div class="card">
+              <h2 style="margin:0 0 12px;font-size:1.05rem;font-weight:800;">Category Performance Average</h2>
+              ${Charts.renderCategoryBarsSVG(deptAudits) || `<p style="color:var(--text-muted);">No data yet.</p>`}
+            </div>
+          </div>
+
+          <!-- Open CAPAs Action Tracker -->
+          <div class="card" style="margin-bottom:20px;">
+            <h2 style="margin:0 0 12px;font-size:1.05rem;font-weight:800;">Open Corrective &amp; Preventive Actions (CAPA) (${openCapas.length})</h2>
+            ${openCapas.length === 0
+              ? `<p style="color:var(--compliant);font-weight:600;margin:0;">✓ All CAPAs across the store are resolved.</p>`
+              : `
+                <div style="overflow-x:auto;">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Department</th>
+                        <th>Criterion / Deviation</th>
+                        <th>Required Action &amp; Owner</th>
+                        <th>Due Date</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${openCapas.map(({ audit, nc }) => `
+                        <tr>
+                          <td><strong>${Utils.escapeHtml(audit.departmentName)}</strong><br/><span style="font-size:0.8rem;color:var(--text-muted);">${Utils.formatDate(audit.date)}</span></td>
+                          <td>
+                            <span class="badge badge-noncompliant">${Utils.escapeHtml(nc.code)}</span>
+                            ${nc.is_critical_ccp ? `<span class="badge badge-critical">CCP</span>` : ""}
+                            <div style="font-weight:600;margin-top:4px;">${Utils.escapeHtml(nc.text)}</div>
+                          </td>
+                          <td>
+                            <div>${Utils.escapeHtml(nc.capa?.action || "Corrective action required")}</div>
+                            <div style="font-size:0.8rem;color:var(--text-secondary);">Owner: ${Utils.escapeHtml(nc.capa?.manager || "—")}</div>
+                          </td>
+                          <td>${Utils.escapeHtml(nc.capa?.dueDate || "—")}</td>
+                          <td>
+                            <button class="btn-primary btn-sm" onclick="App.resolveCapa('${audit.id}', '${nc.criterionId}')">✓ Mark Resolved</button>
+                          </td>
+                        </tr>
+                      `).join("")}
+                    </tbody>
+                  </table>
+                </div>
+              `
+            }
+          </div>
+
+          <!-- Inspection History Log -->
+          <div class="card">
+            <h2 style="margin:0 0 12px;font-size:1.05rem;font-weight:800;">Inspection History — ${Utils.escapeHtml(selectedDept?.name || "")}</h2>
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Auditor</th>
+                    <th>Score</th>
+                    <th>Status</th>
+                    <th>Report</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${deptAudits.map(a => `
+                    <tr>
+                      <td>${Utils.formatDateTime(a.date)}</td>
+                      <td>${Utils.escapeHtml(a.auditorName)}</td>
+                      <td><strong>${a.scoreSummary.overallPercentage}%</strong> (${a.scoreSummary.totalEarned}/${a.scoreSummary.totalPossible})</td>
+                      <td>
+                        ${a.scoreSummary.hasCriticalViolation
+                          ? `<span class="badge badge-critical">⚠ Critical Violation</span>`
+                          : `<span class="badge badge-compliant">Passed</span>`}
+                      </td>
+                      <td>
+                        <button class="btn-secondary btn-sm" onclick="App.openReport('${a.id}')">View / Print Report</button>
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      },
+
+      /* ------------------------------------------------------------------------
+         VIEW 5: TEMPLATE & CRITERIA CONFIGURATOR
+         ------------------------------------------------------------------------ */
+      viewTemplatesConfig() {
+        const dept = this.departments.find(d => d.id === this.configDeptId) || this.departments[0];
+        const tpl = this.templates.find(t => t.departmentId === dept.id);
+
+        return `
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">Department Audit Templates</h1>
+              <p class="section-subtitle">Configure recurring checklist questions, weights &amp; Critical Control Points (CCP)</p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn-secondary btn-sm" onclick="App.openAddDeptModal()">+ Add Department</button>
+              <button class="btn-primary btn-sm" onclick="App.openAddCategoryModal()">+ Add Category</button>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+            <div style="min-width:280px;flex:1;">
+              <label style="font-size:0.8rem;font-weight:700;color:var(--text-secondary);">Select Department Template to Configure</label>
+              <select onchange="App.configDeptId=this.value; App.render();">
+                ${this.departments.map(d =>
+                  `<option value="${d.id}" ${d.id === dept.id ? "selected" : ""}>${Utils.escapeHtml(d.code)} — ${Utils.escapeHtml(d.name)}</option>`
+                ).join("")}
+              </select>
+            </div>
+            <div style="font-size:0.85rem;color:var(--text-secondary);max-width:440px;">
+              Edits apply to all <strong>future inspections</strong> for ${Utils.escapeHtml(dept.name)}. Past completed reports retain their original checklist snapshot.
+            </div>
+          </div>
+
+          ${(tpl?.categories || []).map(cat => `
+            <div class="card" style="margin-bottom:16px;">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border-light);">
+                <h3 style="margin:0;font-size:1.1rem;font-weight:800;color:var(--primary);">${Utils.escapeHtml(cat.name)}</h3>
+                <button class="btn-primary btn-sm" onclick="App.openCriterionModal('${cat.id}')">+ Add Question</button>
+              </div>
+
+              ${(cat.criteria || []).filter(c => !c.archived).map(crit => `
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--border-light);">
+                  <div style="flex:1;min-width:260px;">
+                    <div style="display:flex;gap:6px;margin-bottom:4px;">
+                      <span class="badge badge-neutral">${Utils.escapeHtml(crit.code)}</span>
+                      <span class="badge badge-weight">Weight: ${crit.weight}</span>
+                      ${crit.is_critical_ccp ? `<span class="badge badge-critical">★ Critical CCP</span>` : ""}
+                    </div>
+                    <div style="font-weight:700;">${Utils.escapeHtml(crit.text)}</div>
+                    ${crit.guidance ? `<div style="font-size:0.83rem;color:var(--text-secondary);margin-top:2px;">${Utils.escapeHtml(crit.guidance)}</div>` : ""}
+                  </div>
+
+                  <div style="display:flex;gap:8px;">
+                    <button class="btn-secondary btn-sm" onclick="App.openCriterionModal('${cat.id}', '${crit.id}')">Edit</button>
+                    <button class="btn-ghost btn-sm" style="color:var(--noncompliant);" onclick="App.archiveCriterion('${cat.id}', '${crit.id}')">Archive</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          `).join("")}
+        `;
+      },
+
+      openAddDeptModal() {
+        document.getElementById("modalRoot").innerHTML = `
+          <div class="modal-backdrop" onclick="if(event.target===this) Utils.closeModal()">
+            <div class="modal-card">
+              <h2 style="margin:0 0 12px;">Add Store Department</h2>
+              <div style="margin-bottom:10px;">
+                <label style="font-size:0.82rem;font-weight:700;">Department Name</label>
+                <input id="newDeptName" type="text" placeholder="e.g., Sushi Bar & Seafood Counter" />
+              </div>
+              <div style="margin-bottom:10px;">
+                <label style="font-size:0.82rem;font-weight:700;">Department Code</label>
+                <input id="newDeptCode" type="text" placeholder="e.g., SB-07" />
+              </div>
+              <div style="margin-bottom:16px;">
+                <label style="font-size:0.82rem;font-weight:700;">Default Manager</label>
+                <input id="newDeptMgr" type="text" placeholder="Manager Name" />
+              </div>
+              <div style="display:flex;justify-content:flex-end;gap:10px;">
+                <button class="btn-secondary" onclick="Utils.closeModal()">Cancel</button>
+                <button class="btn-primary" onclick="App.saveNewDepartment()">Create Department</button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      async saveNewDepartment() {
+        const name = document.getElementById("newDeptName").value.trim();
+        const code = document.getElementById("newDeptCode").value.trim() || "DEPT-" + (this.departments.length + 1);
+        const mgr = document.getElementById("newDeptMgr").value.trim();
+        if (!name) {
+          Utils.toast("Department name is required.", "error");
+          return;
+        }
+        const deptId = "dept_" + Date.now();
+        await Storage.put("departments", { id: deptId, name, code, defaultManager: mgr, active: true });
+        await Storage.put("templates", {
+          id: "tpl_" + Date.now(),
+          departmentId: deptId,
+          version: 1,
+          title: `${name} Food Safety Audit`,
+          categories: [{ id: "cat_" + Date.now(), name: "General Food Safety & Sanitation", order: 1, criteria: [] }]
+        });
+        await this.reloadData();
+        this.configDeptId = deptId;
+        Utils.closeModal();
+        Utils.toast("Department created.", "success");
+        this.render();
+      },
+
+      openAddCategoryModal() {
+        document.getElementById("modalRoot").innerHTML = `
+          <div class="modal-backdrop" onclick="if(event.target===this) Utils.closeModal()">
+            <div class="modal-card">
+              <h2 style="margin:0 0 12px;">Add Audit Category / Group</h2>
+              <div style="margin-bottom:16px;">
+                <label style="font-size:0.82rem;font-weight:700;">Category Name</label>
+                <input id="newCatName" type="text" placeholder="e.g., Allergen Control & Labelling" />
+              </div>
+              <div style="display:flex;justify-content:flex-end;gap:10px;">
+                <button class="btn-secondary" onclick="Utils.closeModal()">Cancel</button>
+                <button class="btn-primary" onclick="App.saveNewCategory()">Add Category</button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      async saveNewCategory() {
+        const name = document.getElementById("newCatName").value.trim();
+        if (!name) return;
+        const tpl = this.templates.find(t => t.departmentId === this.configDeptId);
+        tpl.categories.push({
+          id: "cat_" + Date.now(),
+          name,
+          order: tpl.categories.length + 1,
+          criteria: []
+        });
+        await Storage.put("templates", tpl);
+        await this.reloadData();
+        Utils.closeModal();
+        Utils.toast("Category added.", "success");
+        this.render();
+      },
+
+      openCriterionModal(categoryId, criterionId = null) {
+        const tpl = this.templates.find(t => t.departmentId === this.configDeptId);
+        const cat = tpl.categories.find(c => c.id === categoryId);
+        const existing = criterionId ? cat.criteria.find(x => x.id === criterionId) : null;
+
+        document.getElementById("modalRoot").innerHTML = `
+          <div class="modal-backdrop" onclick="if(event.target===this) Utils.closeModal()">
+            <div class="modal-card">
+              <h2 style="margin:0 0 12px;">${existing ? "Edit Audit Criterion" : "Add Audit Criterion"}</h2>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+                <div>
+                  <label style="font-size:0.82rem;font-weight:700;">Question Code</label>
+                  <input id="critCode" type="text" value="${Utils.escapeHtml(existing?.code || "ITEM-" + (cat.criteria.length + 1))}" />
+                </div>
+                <div>
+                  <label style="font-size:0.82rem;font-weight:700;">Point Weight (1–5)</label>
+                  <input id="critWeight" type="number" min="1" max="5" value="${existing?.weight || 3}" />
+                </div>
+              </div>
+              <div style="margin-bottom:10px;">
+                <label style="font-size:0.82rem;font-weight:700;">Checklist Question</label>
+                <textarea id="critText" placeholder="Enter audit requirement...">${Utils.escapeHtml(existing?.text || "")}</textarea>
+              </div>
+              <div style="margin-bottom:12px;">
+                <label style="font-size:0.82rem;font-weight:700;">Inspector Guidance / CFIA Reference</label>
+                <input id="critGuidance" type="text" value="${Utils.escapeHtml(existing?.guidance || "")}" placeholder="Optional verification tip..." />
+              </div>
+              <label style="display:flex;align-items:center;gap:10px;margin-bottom:18px;font-weight:700;color:var(--noncompliant);cursor:pointer;">
+                <input id="critCcp" type="checkbox" style="width:20px;height:20px;min-height:20px;" ${existing?.is_critical_ccp ? "checked" : ""} />
+                Mark as Critical Control Point (CCP) — Triggers Critical Violation if failed
+              </label>
+              <div style="display:flex;justify-content:flex-end;gap:10px;">
+                <button class="btn-secondary" onclick="Utils.closeModal()">Cancel</button>
+                <button class="btn-primary" onclick="App.saveCriterion('${categoryId}', ${criterionId ? `'${criterionId}'` : 'null'})">Save Question</button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      async saveCriterion(categoryId, criterionId) {
+        const text = document.getElementById("critText").value.trim();
+        if (!text) {
+          Utils.toast("Question text is required.", "error");
+          return;
+        }
+        const code = document.getElementById("critCode").value.trim() || "Q-1";
+        const weight = Math.min(5, Math.max(1, Number(document.getElementById("critWeight").value) || 3));
+        const guidance = document.getElementById("critGuidance").value.trim();
+        const is_critical_ccp = document.getElementById("critCcp").checked;
+
+        const tpl = this.templates.find(t => t.departmentId === this.configDeptId);
+        const cat = tpl.categories.find(c => c.id === categoryId);
+
+        if (criterionId) {
+          const item = cat.criteria.find(c => c.id === criterionId);
+          Object.assign(item, { code, weight, text, guidance, is_critical_ccp });
+        } else {
+          cat.criteria.push({
+            id: "crit_" + Date.now(),
+            code,
+            text,
+            guidance,
+            weight,
+            is_critical_ccp,
+            archived: false
+          });
+        }
+
+        await Storage.put("templates", tpl);
+        await this.reloadData();
+        Utils.closeModal();
+        Utils.toast("Checklist criterion saved.", "success");
+        this.render();
+      },
+
+      async archiveCriterion(categoryId, criterionId) {
+        const tpl = this.templates.find(t => t.departmentId === this.configDeptId);
+        const cat = tpl.categories.find(c => c.id === categoryId);
+        const item = cat.criteria.find(c => c.id === criterionId);
+        if (item) item.archived = true;
+        await Storage.put("templates", tpl);
+        await this.reloadData();
+        Utils.toast("Question archived from future audits.");
+        this.render();
+      },
+
+      /* ------------------------------------------------------------------------
+         VIEW 6: FULL BACKUP / RESTORE & STORE SETTINGS
+         ------------------------------------------------------------------------ */
+      viewSettingsAndBackup() {
+        const settings = Storage.getSettings();
+        let photoCount = 0;
+        this.audits.forEach(a => {
+          Object.values(a.responses || {}).forEach(r => {
+            photoCount += (r.photos || []).length;
+          });
+        });
+
+        return `
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">Backup, Restore &amp; Store Setup</h1>
+              <p class="section-subtitle">Safeguard local iPad audit records, compressed photos &amp; digital signatures</p>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(340px, 1fr));gap:18px;">
+            <!-- Full Backup Export & Restore -->
+            <div class="card" style="border-top:4px solid var(--primary);">
+              <h2 style="margin:0 0 8px;font-size:1.15rem;font-weight:800;">1. Full Data Backup (Export)</h2>
+              <p style="font-size:0.9rem;color:var(--text-secondary);margin:0 0 14px;">
+                Packages all store settings, departments, custom audit templates, completed inspections, CAPA logs, camera photos, and signatures into a single portable <code>.json</code> file.
+              </p>
+
+              <div style="background:var(--bg-subtle);padding:12px;border-radius:8px;margin-bottom:14px;font-size:0.88rem;">
+                <div><strong>Current Local Database Snapshot:</strong></div>
+                <div style="margin-top:4px;color:var(--text-secondary);">
+                  • ${this.departments.length} Departments &amp; ${this.templates.length} Templates<br/>
+                  • ${this.audits.length} Completed Food Safety Audits<br/>
+                  • ${photoCount} Embedded Photographic Evidence Images<br/>
+                  • Last Backup: <strong>${settings.lastBackupDate ? Utils.formatDateTime(settings.lastBackupDate) : "Never"}</strong>
+                </div>
+              </div>
+
+              <button class="btn-primary" style="width:100%;" onclick="App.exportFullBackup()">
+                ⬇ Export Complete SafeAisle Backup (.json)
+              </button>
+            </div>
+
+            <!-- Safe Restore -->
+            <div class="card" style="border-top:4px solid var(--warning);">
+              <h2 style="margin:0 0 8px;font-size:1.15rem;font-weight:800;">2. Restore from Backup File</h2>
+              <p style="font-size:0.9rem;color:var(--text-secondary);margin:0 0 14px;">
+                Select a previously exported <code>SafeAisle_Backup_*.json</code> file from iPad Files, iCloud Drive, or AirDrop to inspect and restore your records.
+              </p>
+
+              <label class="btn-secondary" style="width:100%;cursor:pointer;border-style:dashed;border-width:2px;">
+                📂 Choose Backup File (.json) to Restore
+                <input type="file" accept=".json,application/json" style="display:none;" onchange="App.previewBackupFile(this)" />
+              </label>
+
+              <div id="restorePreviewBox" style="margin-top:14px;"></div>
+            </div>
+          </div>
+
+          <!-- Store Configuration -->
+          <div class="card" style="margin-top:18px;">
+            <h2 style="margin:0 0 12px;font-size:1.15rem;font-weight:800;">3. Store &amp; Auditor Defaults</h2>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:12px;">
+              <div>
+                <label style="font-size:0.8rem;font-weight:700;color:var(--text-secondary);">Grocery Store Name</label>
+                <input id="setStoreName" type="text" value="${Utils.escapeHtml(settings.storeName)}" />
+              </div>
+              <div>
+                <label style="font-size:0.8rem;font-weight:700;color:var(--text-secondary);">Store ID / Province Code</label>
+                <input id="setStoreCode" type="text" value="${Utils.escapeHtml(settings.storeCode)}" />
+              </div>
+              <div>
+                <label style="font-size:0.8rem;font-weight:700;color:var(--text-secondary);">Default Auditor Name</label>
+                <input id="setAuditorName" type="text" value="${Utils.escapeHtml(settings.defaultAuditor)}" />
+              </div>
+            </div>
+            <div style="margin-top:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;">
+              <button class="btn-primary" onclick="App.saveStoreSettingsForm()">Save Store Settings</button>
+              <button class="btn-ghost" style="color:var(--noncompliant);" onclick="App.confirmResetDemo()">Reset to Factory Canadian Demo Data</button>
+            </div>
+          </div>
+        `;
+      },
+
+      saveStoreSettingsForm() {
+        const current = Storage.getSettings();
+        const updated = {
+          ...current,
+          storeName: document.getElementById("setStoreName").value.trim() || current.storeName,
+          storeCode: document.getElementById("setStoreCode").value.trim() || current.storeCode,
+          defaultAuditor: document.getElementById("setAuditorName").value.trim() || current.defaultAuditor
+        };
+        Storage.saveSettings(updated);
+        this.updateHeader();
+        Utils.toast("Store settings updated.", "success");
+      },
+
+      async exportFullBackup() {
+        const settings = Storage.getSettings();
+        const nowIso = new Date().toISOString();
+        settings.lastBackupDate = nowIso;
+        Storage.saveSettings(settings);
+        this.updateHeader();
+
+        let photoCount = 0;
+        this.audits.forEach(a => {
+          Object.values(a.responses || {}).forEach(r => {
+            photoCount += (r.photos || []).length;
+          });
+        });
+
+        const payload = {
+          appName: "SafeAisle",
+          schemaVersion: 1,
+          exportDate: nowIso,
+          counts: {
+            departments: this.departments.length,
+            templates: this.templates.length,
+            audits: this.audits.length,
+            photos: photoCount
+          },
+          settings,
+          data: {
+            departments: this.departments,
+            templates: this.templates,
+            audits: this.audits
+          }
+        };
+
+        const jsonStr = JSON.stringify(payload, null, 2);
+        const fileName = `SafeAisle_Backup_${nowIso.slice(0, 10)}.json`;
+        const blob = new Blob([jsonStr], { type: "application/json" });
+
+        // Prefer iPadOS native Share Sheet if supported for saving directly to Files / iCloud Drive
+        try {
+          const file = new File([blob], fileName, { type: "application/json" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: "SafeAisle Food Safety Backup",
+              text: `SafeAisle backup exported on ${nowIso.slice(0, 10)}`
+            });
+            Utils.toast("Backup shared / saved!", "success");
+            this.render();
+            return;
+          }
+        } catch (err) {
+          // User cancelled share sheet or unsupported; fall back to standard download
+        }
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        Utils.toast(`Downloaded ${fileName}`, "success");
+        this.render();
+      },
+
+      pendingBackupData: null,
+
+      previewBackupFile(inputEl) {
+        const box = document.getElementById("restorePreviewBox");
+        if (!inputEl.files || !inputEl.files[0]) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (parsed.appName !== "SafeAisle" || !parsed.data || !Array.isArray(parsed.data.audits)) {
+              throw new Error("Invalid SafeAisle backup structure.");
+            }
+            this.pendingBackupData = parsed;
+            const c = parsed.counts || {
+              departments: parsed.data.departments?.length || 0,
+              templates: parsed.data.templates?.length || 0,
+              audits: parsed.data.audits?.length || 0,
+              photos: 0
+            };
+
+            box.innerHTML = `
+              <div style="background:#FFF3E0;border:1.5px solid #F57C00;border-radius:10px;padding:14px;">
+                <div style="font-weight:800;color:#000000;margin-bottom:6px;">✓ Valid SafeAisle Backup Verified</div>
+                <div style="font-size:0.86rem;color:#666666;margin-bottom:12px;">
+                  <strong>Exported:</strong> ${Utils.formatDateTime(parsed.exportDate)}<br/>
+                  <strong>Contents:</strong> ${c.departments} Departments, ${c.templates} Templates, ${c.audits} Audits, ${c.photos} Photos
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                  <button class="btn-primary btn-sm" onclick="App.executeRestore('merge')">Merge / Append</button>
+                  <button class="btn-danger btn-sm" onclick="App.executeRestore('replace')">Full Replace</button>
+                </div>
+              </div>
+            `;
+          } catch (err) {
+            this.pendingBackupData = null;
+            box.innerHTML = `<div style="color:var(--noncompliant);font-weight:700;">✕ Invalid backup file. Please select a valid SafeAisle JSON backup.</div>`;
+          }
+        };
+        reader.readAsText(inputEl.files[0]);
+      },
+
+      async executeRestore(mode) {
+        const b = this.pendingBackupData;
+        if (!b) return;
+
+        if (mode === "replace") {
+          await Storage.clearStore("departments");
+          await Storage.clearStore("templates");
+          await Storage.clearStore("audits");
+          if (b.settings) Storage.saveSettings(b.settings);
+        }
+
+        for (const d of (b.data.departments || [])) await Storage.put("departments", d);
+        for (const t of (b.data.templates || [])) await Storage.put("templates", t);
+        for (const a of (b.data.audits || [])) await Storage.put("audits", a);
+
+        this.pendingBackupData = null;
+        await this.reloadData();
+        this.updateHeader();
+        Utils.toast(`Backup restored (${mode === 'replace' ? 'Full Replace' : 'Merged'})!`, "success");
+        this.navigate("dashboard");
+      },
+
+      confirmResetDemo() {
+        document.getElementById("modalRoot").innerHTML = `
+          <div class="modal-backdrop" onclick="if(event.target===this) Utils.closeModal()">
+            <div class="modal-card">
+              <h2 style="margin:0 0 10px;color:var(--noncompliant);">Reset Local Database?</h2>
+              <p style="color:var(--text-secondary);margin-bottom:18px;">
+                This will erase all locally recorded audits and restore the default Canadian grocery store templates and sample data. Export a backup first if you want to keep current records.
+              </p>
+              <div style="display:flex;justify-content:flex-end;gap:10px;">
+                <button class="btn-secondary" onclick="Utils.closeModal()">Cancel</button>
+                <button class="btn-danger" onclick="App.performResetDemo()">Yes, Reset Data</button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      async performResetDemo() {
+        await Storage.resetToDemoData();
+        await this.reloadData();
+        Utils.closeModal();
+        Utils.toast("Restored Canadian grocery store demo data.", "success");
+        this.navigate("dashboard");
+      }
+    };
+
+    /* Register inline offline Service Worker via Blob URL when supported */
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      const swCode = `
+        const CACHE = 'safeaisle-shell-v1';
+        self.addEventListener('install', e => {
+          e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
+          self.skipWaiting();
+        });
+        self.addEventListener('fetch', e => {
+          e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: "application/javascript" });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    }
+
+    window.addEventListener("DOMContentLoaded", () => App.init());
+  </script>
+</body>
+</html>
